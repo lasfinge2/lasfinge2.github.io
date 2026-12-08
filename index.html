@@ -40,7 +40,8 @@ h2{font-weight:800;font-size:24px;color:var(--oro);text-transform:uppercase;lett
 h2::before{content:"";width:9px;height:9px;background:var(--verde);transform:rotate(45deg);flex:none}
 h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--oro),transparent)}
 .note{font-size:13px;font-style:italic;color:var(--grigio);margin:6px 0 2px}
-.photo{width:100%;border:1.5px solid var(--oro);margin:14px 0 6px;display:block;aspect-ratio:2/1;object-fit:cover}
+.photo{width:100%;height:auto;border:1.5px solid var(--oro);margin:14px 0 6px;display:block;aspect-ratio:2/1;object-fit:cover}
+.photo.sm{width:62%;max-width:300px;aspect-ratio:auto;margin:14px auto 6px}
 .item{padding:12px 0;border-bottom:1px solid rgba(212,175,55,.25)}
 .item:last-child{border-bottom:none}
 .row{display:flex;align-items:baseline;gap:8px}
@@ -100,11 +101,11 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   function items(a){return a.map(function(it){return '<div class="item"><div class="row"><span class="n">'+esc(it.n)+'</span>'+(it.p?'<span class="dots"></span><span class="p">'+esc(it.p)+' €</span>':'')+'</div>'+(it.d?'<div class="d">'+esc(it.d)+'</div>':'')+'</div>'}).join('')}
   var S=[
-    ['pizze','Le nostre pizze',M.pizze1,'img/pizze1.jpg'],
-    ['speciali','Pizze speciali',M.pizze2,'img/pizzakebab.jpg'],
+    ['pizze','Le nostre pizze',M.pizze1,'img/margherita.jpg'],
+    ['speciali','Pizze speciali',M.pizze2,'img/pizze1.jpg',null,1],
     ['maxi','Pizze maxi',M.pizzeMaxi],
     ['calzoni','Calzoni',M.calzoni,'img/calzone.jpg'],
-    ['farinate','Farinate',M.farinate,'img/farinata.jpg'],
+    ['farinate','Farinate',M.farinate,'img/farinata.jpg',null,1],
     ['kebab','Kebab',M.kebab,'img/kebab.jpg','Panino o arrotolato, a tua scelta'],
     ['panini','Panini e arrotolati',M.panini],
     ['tacos','Tacos',M.tacos],
@@ -113,7 +114,7 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
     ['combo','Menù combo',M.combo,'img/combo.jpg','Con patatine fritte, salse e bibita a scelta'],
     ['menupizza','Menù pizza',M.pizzaMenu,null,'Con bibita a scelta'],
     ['studenti','Menù studenti'],
-    ['snack','Snack e fritti',M.snack,'img/patatine.jpg'],
+    ['snack','Snack e fritti',M.snack,'img/patatine.jpg',null,1],
     ['dolci','Dolci',M.dolci],
     ['bevande','Bevande',M.bevande],
     ['contatti','Contatti']
@@ -123,7 +124,7 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
     nav+='<a href="#'+s[0]+'">'+esc(s[1])+'</a>';
     html+='<section id="'+s[0]+'"><h2>'+esc(s[1])+'</h2>';
     if(s[4])html+='<div class="note">'+esc(s[4])+'</div>';
-    if(s[3])html+='<img class="photo" width="900" height="450" src="'+s[3]+'" alt="'+esc(s[1])+'">';
+    if(s[3])html+='<img class="photo'+(s[5]?' sm':'')+'" width="900" height="450" src="'+s[3]+'" alt="'+esc(s[1])+'">';
     if(s[2])html+=items(s[2]);
     if(s[0]==='studenti')html+='<div class="stud"><div><h3>MENÙ STUDENTI</h3><ul>'+M.studenti.voci.map(function(v){return '<li>◆ '+esc(v)+'</li>'}).join('')+'</ul></div><div class="pr"><small>SOLO</small>'+esc(M.studenti.prezzo)+'<small>EURO</small></div></div>';
     if(s[0]==='contatti')html+='<div class="contact">'
