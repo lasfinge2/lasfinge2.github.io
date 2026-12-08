@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Sfinge 2 · Menù · Pizza &amp; Kebab a Lanzo Torinese</title>
+<meta name="description" content="Menù di La Sfinge 2, pizza e kebab con forno a legna. Via Roma 7/A, Lanzo Torinese. Ordina su WhatsApp 392 126 9273.">
+<meta name="theme-color" content="#101010">
+<meta property="og:title" content="La Sfinge 2 · Pizza &amp; Kebab · Forno a legna">
+<meta property="og:description" content="Il nostro menù completo. Ordina su WhatsApp 392 126 9273.">
+<meta property="og:image" content="img/hero.jpg">
+<link rel="icon" href="img/favicon.png">
+<script src="menu-data.js"></script>
+<style>
+@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Playfair';src:url(fonts/playfair-display-latin-600-italic.woff2) format('woff2');font-weight:600;font-style:italic;font-display:swap}
+:root{--nero:#101010;--oro:#D4AF37;--verde:#76B83F;--bianco:#F5F5F0;--grigio:#C9C7BE}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:#0d0d0c;color:var(--bianco);font-family:'Montserrat',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:84px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header{text-align:center;padding:28px 0 0;background:radial-gradient(120% 60% at 50% 0%,rgba(212,175,55,.16),transparent 65%)}
+header .logo{width:min(56vw,260px);height:auto}
+header h1{font-weight:800;font-size:clamp(30px,9vw,52px);letter-spacing:.5px;margin-top:6px}
+.forno{display:inline-block;margin-top:10px;font-weight:800;font-size:15px;letter-spacing:1px;color:var(--verde);border:1.5px solid var(--oro);padding:5px 18px}
+.slogan{font-family:'Playfair';font-style:italic;font-weight:600;color:var(--oro);text-transform:uppercase;font-size:18px;margin-top:12px}
+.hero{width:100%;aspect-ratio:2.2/1;object-fit:cover;display:block;margin-top:14px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent)}
+.info{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px;color:var(--grigio);margin:6px 0 4px}
+.info b{color:var(--bianco);font-weight:700}
+nav{position:sticky;top:0;z-index:10;background:rgba(13,13,12,.96);backdrop-filter:blur(6px);border-bottom:1px solid rgba(212,175,55,.35)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding:12px 18px;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{flex:none;color:var(--oro);text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;border:1px solid rgba(212,175,55,.55);padding:7px 12px;border-radius:999px;white-space:nowrap}
+nav a:active,nav a.on{background:var(--oro);color:var(--nero)}
+section{padding:26px 0 6px}
+h2{font-weight:800;font-size:24px;color:var(--oro);text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:9px;height:9px;background:var(--verde);transform:rotate(45deg);flex:none}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--oro),transparent)}
+.note{font-size:13px;font-style:italic;color:var(--grigio);margin:6px 0 2px}
+.photo{width:100%;border:1.5px solid var(--oro);margin:14px 0 6px;display:block;aspect-ratio:2/1;object-fit:cover}
+.item{padding:12px 0;border-bottom:1px solid rgba(212,175,55,.25)}
+.item:last-child{border-bottom:none}
+.row{display:flex;align-items:baseline;gap:8px}
+.n{font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.2px}
+.dots{flex:1;border-bottom:1.5px dotted rgba(212,175,55,.6);transform:translateY(-4px);min-width:10px}
+.p{font-weight:800;font-size:16px;color:var(--oro);white-space:nowrap}
+.d{font-size:13.5px;font-style:italic;color:var(--grigio);margin-top:3px;line-height:1.4}
+.stud{margin-top:10px;background:linear-gradient(135deg,#F6C915,#D4AF37 60%,#B08A1D);color:var(--nero);padding:20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.stud h3{font-weight:800;font-size:26px;line-height:1}
+.stud ul{list-style:none;margin-top:8px;font-weight:700;font-size:14px;text-transform:uppercase;line-height:1.7}
+.stud .pr{flex:none;width:96px;height:96px;border-radius:50%;background:var(--nero);color:#F6C915;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:28px}
+.stud .pr small{font-size:10px;letter-spacing:2px;color:var(--bianco)}
+.contact{display:grid;gap:10px;margin-top:12px}
+.contact div{border-bottom:1px solid rgba(212,175,55,.3);padding:10px 0}
+.contact .k{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--oro);text-transform:uppercase}
+.contact .v{font-weight:700;font-size:17px;margin-top:3px}
+.contact a{color:inherit}
+footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
+.wa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--verde);color:#0d0d0c;text-decoration:none;font-weight:800;font-size:16px;padding:14px 22px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.5);white-space:nowrap}
+.wa svg{width:22px;height:22px}
+.call{color:var(--oro)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img class="logo" src="img/logo.png" alt="La Sfinge 2" width="260" height="238">
+    <h1>PIZZA &amp; KEBAB</h1>
+    <div class="forno">FORNO A LEGNA</div>
+    <div class="slogan">Il gusto che conquista</div>
+  </div>
+  <img class="hero" src="img/hero.jpg" alt="Pizza dal forno a legna e kebab">
+  <div class="wrap info">
+    <span><b>Via Roma 7/A</b>, Lanzo Torinese</span>
+    <span>Tutti i giorni <b>10:30–15:00 · 17:00–24:00</b></span>
+  </div>
+</header>
+
+<nav><div class="wrap" id="nav"></div></nav>
+
+<main class="wrap" id="menu"></main>
+
+<footer class="wrap">
+  <img src="img/logo.png" alt="" width="70" style="opacity:.9"><br>
+  LA SFINGE 2 · Pizza &amp; Kebab · Via Roma 7/A, Lanzo Torinese<br>
+  Tel. <a class="call" href="tel:+390123870199">0123 870199</a> · WhatsApp <a class="call" href="https://wa.me/393921269273">392 126 9273</a>
+</footer>
+
+<a class="wa" href="https://wa.me/393921269273" aria-label="Ordina su WhatsApp">
+  <svg viewBox="0 0 24 24" fill="#0d0d0c"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+  Ordina su WhatsApp
+</a>
+
+<script>
+(function(){
+  var M=window.MENU,I=M.info;
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function items(a){return a.map(function(it){return '<div class="item"><div class="row"><span class="n">'+esc(it.n)+'</span>'+(it.p?'<span class="dots"></span><span class="p">'+esc(it.p)+' €</span>':'')+'</div>'+(it.d?'<div class="d">'+esc(it.d)+'</div>':'')+'</div>'}).join('')}
+  var S=[
+    ['pizze','Le nostre pizze',M.pizze1,'img/pizze1.jpg'],
+    ['speciali','Pizze speciali',M.pizze2,'img/pizzakebab.jpg'],
+    ['maxi','Pizze maxi',M.pizzeMaxi],
+    ['calzoni','Calzoni',M.calzoni,'img/calzone.jpg'],
+    ['farinate','Farinate',M.farinate,'img/farinata.jpg'],
+    ['kebab','Kebab',M.kebab,'img/kebab.jpg','Panino o arrotolato, a tua scelta'],
+    ['panini','Panini e arrotolati',M.panini],
+    ['tacos','Tacos',M.tacos],
+    ['burger','Burger e hot dog',M.burger],
+    ['piatti','Piatti completi',M.piatti,null,'Tutti con bibita a scelta'],
+    ['combo','Menù combo',M.combo,'img/combo.jpg','Con patatine fritte, salse e bibita a scelta'],
+    ['menupizza','Menù pizza',M.pizzaMenu,null,'Con bibita a scelta'],
+    ['studenti','Menù studenti'],
+    ['snack','Snack e fritti',M.snack,'img/patatine.jpg'],
+    ['dolci','Dolci',M.dolci],
+    ['bevande','Bevande',M.bevande],
+    ['contatti','Contatti']
+  ];
+  var nav='',html='';
+  S.forEach(function(s){
+    nav+='<a href="#'+s[0]+'">'+esc(s[1])+'</a>';
+    html+='<section id="'+s[0]+'"><h2>'+esc(s[1])+'</h2>';
+    if(s[4])html+='<div class="note">'+esc(s[4])+'</div>';
+    if(s[3])html+='<img class="photo" loading="lazy" src="'+s[3]+'" alt="'+esc(s[1])+'">';
+    if(s[2])html+=items(s[2]);
+    if(s[0]==='studenti')html+='<div class="stud"><div><h3>MENÙ STUDENTI</h3><ul>'+M.studenti.voci.map(function(v){return '<li>◆ '+esc(v)+'</li>'}).join('')+'</ul></div><div class="pr"><small>SOLO</small>'+esc(M.studenti.prezzo)+'<small>EURO</small></div></div>';
+    if(s[0]==='contatti')html+='<div class="contact">'
+      +'<div><div class="k">Ordinazioni su WhatsApp</div><div class="v"><a href="'+I.whatsappLink+'">'+esc(I.whatsapp)+'</a></div></div>'
+      +'<div><div class="k">Telefono</div><div class="v"><a href="tel:+390123870199">'+esc(I.telefono)+'</a></div></div>'
+      +'<div><div class="k">Orari</div><div class="v">'+esc(I.apertura)+'<br>'+I.orari.map(esc).join(' · ')+'</div></div>'
+      +'<div><div class="k">Consegna a domicilio</div><div class="v">A Lanzo '+esc(I.consegnaLanzo)+' € · Fuori Lanzo '+esc(I.consegnaFuori)+' €</div></div>'
+      +'<div><div class="k">Dove siamo</div><div class="v"><a href="https://www.google.com/maps/search/?api=1&query=Via+Roma+7%2FA+Lanzo+Torinese">'+esc(I.indirizzo)+', '+esc(I.citta)+'</a></div></div></div>';
+    html+='</section>';
+  });
+  document.getElementById('nav').innerHTML=nav;
+  document.getElementById('menu').innerHTML=html;
+  var links=[].slice.call(document.querySelectorAll('nav a'));
+  var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);if(a.classList.contains('on'))a.scrollIntoView({inline:'center',block:'nearest'})})}})},{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('section').forEach(function(s){obs.observe(s)});
+})();
+</script>
+</body>
+</html>
