@@ -68,19 +68,32 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 .wa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--verde);color:#0d0d0c;text-decoration:none;font-weight:800;font-size:16px;padding:14px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}
 .wa svg{width:22px;height:22px}
 .call{color:var(--oro)}
-.tacos-prices{width:100%;margin-top:14px;border-collapse:collapse;font-size:14px;text-align:right}
-.tacos-prices th,.tacos-prices td{padding:9px 5px;border-bottom:1px solid rgba(212,175,55,.25)}
-.tacos-prices th:first-child{text-align:left}
-.tacos-prices td{color:var(--oro);font-weight:800;white-space:nowrap}
 .tacos-order{display:grid;gap:15px;margin-top:16px;padding:14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:var(--nero);accent-color:var(--verde)}
+.tacos-sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.tacos-size{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(212,175,55,.38);border-radius:8px;background:#0d0d0c;cursor:pointer}
+.tacos-size:has(input:checked){border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.tacos-size:focus-within{outline:2px solid var(--oro);outline-offset:2px}
+.tacos-size img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.tacos-size-body{display:grid;gap:4px;padding:8px;font-size:13px}
+.tacos-size-name{display:flex;align-items:center;gap:6px;color:var(--bianco)}
+.tacos-size-price{color:var(--oro);font-weight:800;white-space:nowrap}
+.tacos-size-meats{color:var(--grigio);font-size:11px}
+@media(max-width:540px){
+  .tacos-sizes-menu{grid-template-columns:1fr}
+  .tacos-sizes-menu .tacos-size{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center}
+}
 .tacos-order h3,.tacos-order legend{color:var(--oro);font-weight:800}
 .tacos-order fieldset{min-width:0;border:0}
-.tacos-format{display:grid;gap:4px;font-size:14px;font-weight:700}
-.tacos-order select{width:100%;padding:9px 10px;border:1px solid rgba(212,175,55,.55);border-radius:6px;background:#0d0d0c;color:var(--bianco);font:inherit}
 .tacos-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:5px 8px;margin-top:5px}
 .tacos-choice{display:flex;align-items:center;gap:7px;min-height:32px;font-size:13px;font-weight:600;cursor:pointer}
 .tacos-choice input{width:16px;height:16px;flex:none}
 .tacos-choice:has(input:disabled){opacity:.52}
+.tacos-sauce-status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}
+.tacos-sauce-status strong{padding:3px 8px;border-radius:999px;background:rgba(118,184,63,.12);color:#a1db74;font-size:12px;font-style:normal}
+.tacos-sauce-options{grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:7px;margin-top:8px}
+.tacos-sauce-options .tacos-choice{min-height:44px;padding:6px 9px;border:1px solid rgba(212,175,55,.38);border-radius:8px;background:#191813}
+.tacos-sauce-options .tacos-choice:has(input:checked){border-color:var(--verde);background:#26361d;color:var(--bianco)}
+.tacos-sauce-options .tacos-choice:focus-within{outline:2px solid var(--oro);outline-offset:2px}
 .tacos-error{color:#ffb5ad;font-size:13px}
 .tacos-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
 .tacos-summary output{color:var(--oro);font-weight:800}
@@ -138,6 +151,7 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
     ['kebab','Kebab',M.kebab,'img/kebab.jpg?v=2b338c1','Panino o arrotolato, a tua scelta'],
     ['panini','Panini e arrotolati',M.panini],
     ['tacos','Tacos',null,'img/tacos.jpg'],
+    ['menu-tacos','Menù Tacos',null,null,'Con patatine fritte e bibita'],
     ['burger','Burger e hot dog',M.burger],
     ['piatti','Piatti completi',M.piatti,null,'Tutti con bibita a scelta'],
     ['combo','Menù combo',M.combo,'img/combo.jpg?v=2b338c1','Con patatine fritte, salse e bibita a scelta'],
@@ -169,6 +183,6 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 
 })();
 </script>
-<script src="tacos-order.js"></script>
+<script src="tacos-order.js?v=menu-separati"></script>
 </body>
 </html>
