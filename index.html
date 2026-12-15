@@ -128,7 +128,7 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
     if(s[2])html+=items(s[2]);
     if(s[0]==='studenti')html+='<div class="stud"><div><h3>MENÙ STUDENTI</h3><ul>'+M.studenti.voci.map(function(v){return '<li>◆ '+esc(v)+'</li>'}).join('')+'</ul></div><div class="pr"><small>SOLO</small>'+esc(M.studenti.prezzo)+'<small>EURO</small></div></div>';
     if(s[0]==='contatti')html+='<div class="contact">'
-      +'<div><div class="k">Ordinazioni su WhatsApp</div><div class="v"><a href="'+I.whatsappLink+'">'+esc(I.whatsapp)+'</a></div></div>'
+      +'<div><div class="k">Ordinazioni su WhatsApp</div><div class="v"><a href="'+I.whatsappLink+'">'+esc(I.whatsapp)+'<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhAQAAAAB/n//CAAAAkElEQVR42mP4DwQNDJjkB/k57A0M3++kfm9g+BIWKw4kQ1XBJIj9/YIqUPyDaAhQzf/P74Hqv8hskW9g+FYf976B4WNsijqQfHADqObrURV3IGkctx5Iui8Cin9dUlYOVHl1QzxQ7wd3e6A50lPdQWY+tweZvyAeZKMk0OQv4fXTgeL3nMyBagR3sGNzJ5gEAAbKaazx9z96AAAAAElFTkSuQmCC" width="165" height="165" alt="Scansiona il QR per ordinare su WhatsApp" style="display:block;margin-top:12px;image-rendering:pixelated"></a></div></div>'
       +'<div><div class="k">Telefono</div><div class="v"><a href="tel:+390123870199">'+esc(I.telefono)+'</a></div></div>'
       +'<div><div class="k">Orari</div><div class="v">'+esc(I.apertura)+'<br>'+I.orari.map(esc).join(' · ')+'</div></div>'
       +'<div><div class="k">Consegna a domicilio</div><div class="v">A Lanzo '+esc(I.consegnaLanzo)+' € · Fuori Lanzo '+esc(I.consegnaFuori)+' €</div></div>'
