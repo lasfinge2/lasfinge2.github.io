@@ -1,0 +1,31 @@
+name: Verifica del sito
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.0'
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Consegna dell’artefatto per pubblicazione autorizzata
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sito-statico
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
