@@ -1,7 +1,11 @@
-# La Sfinge 2 – Menù online
+# La Sfinge – Menù online
 
-Pizza & Kebab · Forno a legna · Via Roma 7/A, Lanzo Torinese
+Sito statico (GitHub Pages). Modifica prezzi/piatti in `build.py`, poi `python3 build.py` rigenera `index.html` e i QR.
 
-Sito: https://lasfinge2.github.io
+## Pubblicazione
+1. Su GitHub crea il repository `lasfinge.github.io` (pubblico, dentro l organizzazione `lasfinge`).
+2. Carica tutti i file di questa cartella (o `git push`).
+3. Settings → Pages → Source: `main` / root.
+4. Il sito sarà su https://lasfinge.github.io/ — stampa `qr-menu.png`.
 
-Per cambiare prezzi o prodotti modifica `menu-data.js` (n = nome, d = ingredienti, p = prezzo) e salva: il sito si aggiorna da solo in un minuto.
+Se l'indirizzo è diverso, cambia `SITE_URL` in `build.py` e rilancia lo script (serve `pip install qrcode pillow`).

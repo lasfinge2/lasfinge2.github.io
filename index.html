@@ -1,144 +1,79 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
+<!doctype html>
+<html lang="it"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La Sfinge 2 · Menù · Pizza &amp; Kebab a Lanzo Torinese</title>
-<meta name="description" content="Menù di La Sfinge 2, pizza e kebab con forno a legna. Via Roma 7/A, Lanzo Torinese. Ordina su WhatsApp 392 126 9273.">
-<meta name="theme-color" content="#101010">
-<meta property="og:title" content="La Sfinge 2 · Pizza &amp; Kebab · Forno a legna">
-<meta property="og:description" content="Il nostro menù completo. Ordina su WhatsApp 392 126 9273.">
+<title>La Sfinge · Menù · Pizza &amp; Kebab a Lanzo Torinese</title>
+<meta name="description" content="Menù di La Sfinge, pizza e kebab. Via Matteotti 32, Lanzo Torinese. Ordina su WhatsApp 353 231 7338.">
+<meta property="og:title" content="La Sfinge · Pizza &amp; Kebab">
+<meta property="og:description" content="Il nostro menù completo. Ordina su WhatsApp 353 231 7338.">
 <meta property="og:image" content="img/hero.jpg">
-<link rel="icon" href="img/favicon.png">
-<script src="menu-data.js"></script>
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="img/logo.jpg">
 <style>
 @font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
 @font-face{font-family:'Playfair';src:url(fonts/playfair-display-latin-600-italic.woff2) format('woff2');font-weight:600;font-style:italic;font-display:swap}
-:root{--nero:#101010;--oro:#D4AF37;--verde:#76B83F;--bianco:#F5F5F0;--grigio:#C9C7BE}
+:root{--gold:#d4af37;--bg:#0d0d0d;--ink:#fff;--mut:#a9a9a9;--line:#2a2615}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
-body{background:#0d0d0c;color:var(--bianco);font-family:'Montserrat',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:84px}
-.wrap{max-width:760px;margin:0 auto;padding:0 18px}
-header{text-align:center;padding:28px 0 0;background:radial-gradient(120% 60% at 50% 0%,rgba(212,175,55,.16),transparent 65%)}
-header .logo{width:min(56vw,260px);height:auto}
-header h1{font-weight:800;font-size:clamp(30px,9vw,52px);letter-spacing:.5px;margin-top:6px}
-.forno{display:inline-block;margin-top:10px;font-weight:800;font-size:15px;letter-spacing:1px;color:var(--verde);border:1.5px solid var(--oro);padding:5px 18px}
-.slogan{font-family:'Playfair';font-style:italic;font-weight:600;color:var(--oro);text-transform:uppercase;font-size:18px;margin-top:12px}
-.hero{width:100%;aspect-ratio:2.2/1;object-fit:cover;display:block;margin-top:14px}
-.info{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px;color:var(--grigio);margin:6px 0 4px}
-.info b{color:var(--bianco);font-weight:700}
-nav{position:sticky;top:0;z-index:10;background:#0d0d0c;border-bottom:1px solid rgba(212,175,55,.35)}
-nav .wrap{position:relative;display:flex;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:8px;overflow-x:auto;padding:12px 18px;scrollbar-width:none}
-nav .wrap::-webkit-scrollbar{display:none}
-nav a{flex:none;color:var(--oro);text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;border:1px solid rgba(212,175,55,.55);padding:7px 12px;border-radius:999px;white-space:nowrap}
-nav a:active,nav a.on{background:var(--oro);color:var(--nero)}
-section{padding:26px 0 6px}
-h2{font-weight:800;font-size:24px;color:var(--oro);text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:10px}
-h2::before{content:"";width:9px;height:9px;background:var(--verde);transform:rotate(45deg);flex:none}
-h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--oro),transparent)}
-.note{font-size:13px;font-style:italic;color:var(--grigio);margin:6px 0 2px}
-.photo{width:100%;height:auto;border:1.5px solid var(--oro);margin:14px 0 6px;display:block;aspect-ratio:2/1;object-fit:cover}
-.photo.sm{width:62%;max-width:300px;aspect-ratio:auto;margin:14px auto 6px}
-.item{padding:12px 0;border-bottom:1px solid rgba(212,175,55,.25)}
-.item:last-child{border-bottom:none}
-.row{display:flex;align-items:baseline;gap:8px}
-.n{font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.2px}
-.dots{flex:1;border-bottom:1.5px dotted rgba(212,175,55,.6);transform:translateY(-4px);min-width:10px}
-.p{font-weight:800;font-size:16px;color:var(--oro);white-space:nowrap}
-.d{font-size:13.5px;font-style:italic;color:var(--grigio);margin-top:3px;line-height:1.4}
-.stud{margin-top:10px;background:linear-gradient(135deg,#F6C915,#D4AF37 60%,#B08A1D);color:var(--nero);padding:20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-.stud h3{font-weight:800;font-size:26px;line-height:1}
-.stud ul{list-style:none;margin-top:8px;font-weight:700;font-size:14px;text-transform:uppercase;line-height:1.7}
-.stud .pr{flex:none;width:96px;height:96px;border-radius:50%;background:var(--nero);color:#F6C915;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:28px}
-.stud .pr small{font-size:10px;letter-spacing:2px;color:var(--bianco)}
-.contact{display:grid;gap:10px;margin-top:12px}
-.contact div{border-bottom:1px solid rgba(212,175,55,.3);padding:10px 0}
-.contact .k{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--oro);text-transform:uppercase}
-.contact .v{font-weight:700;font-size:17px;margin-top:3px}
-.contact a{color:inherit}
-footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
-.wa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--verde);color:#0d0d0c;text-decoration:none;font-weight:800;font-size:16px;padding:14px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}
+body{background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;max-width:560px;margin:0 auto;padding-bottom:84px}
+header{background:#d2ad38;text-align:center;padding:12px 0 0;border-radius:0 0 50% 50%/0 0 28px 28px;overflow:hidden}
+header img{width:68%;max-width:340px;height:auto;display:block;margin:0 auto}
+.hero{text-align:center;padding:36px 20px 28px}
+.hero h1{font-size:clamp(34px,10vw,48px);font-weight:700;letter-spacing:.5px}
+.hero .tag{font-family:Playfair,serif;font-style:italic;font-weight:600;color:var(--gold);font-size:clamp(22px,6vw,30px);letter-spacing:2px;text-transform:uppercase;margin-top:26px}
+.cover{width:100%;height:auto;display:block}
+.info{text-align:center;padding:28px 20px;line-height:2;font-size:18px;font-weight:400}
+.info b{font-weight:700}
+.wa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:#76b83f;color:#0d0d0c;text-decoration:none;font-weight:800;font-size:16px;padding:14px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}
 .wa svg{width:22px;height:22px}
-.call{color:var(--oro)}
-</style>
-</head>
-<body>
-<header>
-  <div class="wrap">
-    <img class="logo" src="img/logo.png" alt="La Sfinge 2" width="260" height="238">
-    <h1>PIZZA &amp; KEBAB</h1>
-    <div class="forno">FORNO A LEGNA</div>
-    <div class="slogan">Il gusto che conquista</div>
-  </div>
-  <img class="hero" src="img/hero.jpg" alt="Pizza dal forno a legna e kebab">
-  <div class="wrap info">
-    <span><b>Via Roma 7/A</b>, Lanzo Torinese</span>
-    <span>Tutti i giorni <b>10:30–15:00 · 17:00–24:00</b></span>
-  </div>
-</header>
-
-<nav><div class="wrap" id="nav"></div></nav>
-
-<main class="wrap" id="menu"></main>
-
-<footer class="wrap">
-  <img src="img/logo.png" alt="" width="70" style="opacity:.9"><br>
-  LA SFINGE 2 · Pizza &amp; Kebab · Via Roma 7/A, Lanzo Torinese<br>
-  Tel. <a class="call" href="tel:+390123870199">0123 870199</a> · WhatsApp <a class="call" href="https://wa.me/393921269273">392 126 9273</a>
-</footer>
-
-<a class="wa" href="https://wa.me/393921269273" aria-label="Ordina su WhatsApp">
-  <svg viewBox="0 0 24 24" fill="#0d0d0c"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
-  Ordina su WhatsApp
-</a>
-
-<script>
-(function(){
-  var M=window.MENU,I=M.info;
-  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-  function items(a){return a.map(function(it){return '<div class="item"><div class="row"><span class="n">'+esc(it.n)+'</span>'+(it.p?'<span class="dots"></span><span class="p">'+esc(it.p)+' €</span>':'')+'</div>'+(it.d?'<div class="d">'+esc(it.d)+'</div>':'')+'</div>'}).join('')}
-  var S=[
-    ['pizze','Le nostre pizze',M.pizze1,'img/margherita.jpg'],
-    ['speciali','Pizze speciali',M.pizze2,'img/pizze1.jpg',null,1],
-    ['maxi','Pizze maxi',M.pizzeMaxi],
-    ['calzoni','Calzoni',M.calzoni,'img/calzone.jpg'],
-    ['farinate','Farinate',M.farinate,'img/farinata.jpg',null,1],
-    ['kebab','Kebab',M.kebab,'img/kebab.jpg','Panino o arrotolato, a tua scelta'],
-    ['panini','Panini e arrotolati',M.panini],
-    ['tacos','Tacos',M.tacos],
-    ['burger','Burger e hot dog',M.burger],
-    ['piatti','Piatti completi',M.piatti,null,'Tutti con bibita a scelta'],
-    ['combo','Menù combo',M.combo,'img/combo.jpg','Con patatine fritte, salse e bibita a scelta'],
-    ['menupizza','Menù pizza',M.pizzaMenu,null,'Con bibita a scelta'],
-    ['studenti','Menù studenti'],
-    ['snack','Snack e fritti',M.snack,'img/patatine.jpg',null,1],
-    ['dolci','Dolci',M.dolci],
-    ['bevande','Bevande',M.bevande],
-    ['contatti','Contatti']
-  ];
-  var nav='',html='';
-  S.forEach(function(s){
-    nav+='<a href="#'+s[0]+'">'+esc(s[1])+'</a>';
-    html+='<section id="'+s[0]+'"><h2>'+esc(s[1])+'</h2>';
-    if(s[4])html+='<div class="note">'+esc(s[4])+'</div>';
-    if(s[3])html+='<img class="photo'+(s[5]?' sm':'')+'" width="900" height="450" src="'+s[3]+'" alt="'+esc(s[1])+'">';
-    if(s[2])html+=items(s[2]);
-    if(s[0]==='studenti')html+='<div class="stud"><div><h3>MENÙ STUDENTI</h3><ul>'+M.studenti.voci.map(function(v){return '<li>◆ '+esc(v)+'</li>'}).join('')+'</ul></div><div class="pr"><small>SOLO</small>'+esc(M.studenti.prezzo)+'<small>EURO</small></div></div>';
-    if(s[0]==='contatti')html+='<div class="contact">'
-      +'<div><div class="k">Ordinazioni su WhatsApp</div><div class="v"><a href="'+I.whatsappLink+'">'+esc(I.whatsapp)+'</a></div></div>'
-      +'<div><div class="k">Telefono</div><div class="v"><a href="tel:+390123870199">'+esc(I.telefono)+'</a></div></div>'
-      +'<div><div class="k">Orari</div><div class="v">'+esc(I.apertura)+'<br>'+I.orari.map(esc).join(' · ')+'</div></div>'
-      +'<div><div class="k">Consegna a domicilio</div><div class="v">A Lanzo '+esc(I.consegnaLanzo)+' € · Fuori Lanzo '+esc(I.consegnaFuori)+' €</div></div>'
-      +'<div><div class="k">Dove siamo</div><div class="v"><a href="https://www.google.com/maps/search/?api=1&query=Via+Roma+7%2FA+Lanzo+Torinese">'+esc(I.indirizzo)+', '+esc(I.citta)+'</a></div></div></div>';
-    html+='</section>';
-  });
-  document.getElementById('nav').innerHTML=nav;
-  document.getElementById('menu').innerHTML=html;
-
-})();
-</script>
-</body>
-</html>
+.cta{display:block;margin:0 20px 26px;padding:16px;border-radius:40px;background:var(--gold);color:#111;text-align:center;font-weight:700;text-decoration:none;letter-spacing:.5px}
+nav{position:sticky;top:0;z-index:10;background:#111;border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:12px 16px;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav a{flex:none;border:2px solid var(--gold);border-radius:30px;padding:10px 20px;color:var(--gold);font-weight:700;font-size:14px;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+section{padding:34px 20px 6px}
+h2{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:clamp(24px,7vw,32px);text-transform:uppercase;font-weight:700;white-space:nowrap}
+h2 i{flex:1;height:2px;background:var(--gold);min-width:20px}
+.dia{width:14px;height:14px;background:#6aa84f;transform:rotate(45deg) scale(.8);flex:none}
+.sub{color:var(--mut);font-style:italic;font-weight:400;margin-top:4px;font-size:18px}
+.ph{margin:18px 0 6px;border:2px solid var(--gold)}
+.ph.sm{width:60%;margin-left:auto;margin-right:auto}
+.ph img{display:block;width:100%;height:auto}
+ul{list-style:none;margin-top:14px}
+li{padding:18px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:baseline;gap:10px}
+.row b{font-size:clamp(17px,4.8vw,22px);text-transform:uppercase;font-weight:700}
+.dots{flex:1;border-bottom:2px dotted rgba(212,175,55,.6);transform:translateY(-4px);min-width:10px}
+.row em{font-style:normal;color:var(--gold);font-weight:700;font-size:clamp(17px,4.8vw,22px);white-space:nowrap}
+li p{color:var(--mut);font-style:italic;font-weight:400;margin-top:8px;font-size:clamp(16px,4.6vw,21px);line-height:1.35}
+.foot{color:var(--mut);font-style:italic;font-weight:400;margin-top:16px}
+#contatti dl{margin-top:24px}
+#contatti dt{color:var(--gold);font-weight:700;text-transform:uppercase;font-size:15px;margin-top:26px}
+#contatti dd{font-weight:700;font-size:21px;line-height:1.5;margin:8px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+#contatti a{color:#fff;text-decoration:none;border-bottom:2px solid #fff}
+.qr{text-align:center;margin:34px 0 10px}
+.qr h3{color:var(--gold);text-transform:uppercase;font-size:18px;margin-bottom:18px}
+.qr img{width:190px;height:190px;background:#fff;padding:16px;border-radius:18px}
+footer{text-align:center;color:var(--mut);font-weight:400;font-size:14px;line-height:1.8;padding:30px 20px 34px;border-top:1px solid var(--line);margin:34px 20px 0}
+footer img{width:64px;height:64px;object-fit:cover;border-radius:50%;margin-bottom:12px}
+footer b{color:var(--gold)}
+</style></head><body>
+<header><img src="img/logo.jpg" alt="La Sfinge" width="600" height="550"></header>
+<div class="hero"><h1>PIZZA &amp; KEBAB</h1><p class="tag">Il gusto che conquista</p></div>
+<img class="cover" src="img/hero.jpg" alt="Pizza e kebab" width="1000" height="445">
+<div class="info"><b>Via Matteotti 32</b>, Lanzo Torinese<br>Tutti i giorni <b>11:00–15:00 · 17:00–23:00</b></div>
+<nav><div class="in"><a href="#pizze">Le nostre pizze</a><a href="#speciali">Pizze speciali</a><a href="#calzoni">Calzoni</a><a href="#maxi">Pizze Maxi</a><a href="#farinata">Farinata</a><a href="#kebab">Kebab</a><a href="#panini">Panini</a><a href="#piatti">Piatti</a><a href="#menu-piatti">Menù piatti</a><a href="#menu-panini">Menù panini</a><a href="#snack">Snack</a><a href="#dolci">Dolci</a><a href="#bevande">Bevande</a><a href="#contatti">Contatti</a></div></nav>
+<section id="pizze"><h2><span class="dia"></span>Le nostre pizze<i></i></h2><figure class="ph"><img src="img/pizze.jpg" alt="Le nostre pizze" width="900" height="748"></figure><ul><li><div class="row"><b>Focaccia bianca</b><span class="dots"></span><em>3,00 €</em></div></li><li><div class="row"><b>Marinara</b><span class="dots"></span><em>4,00 €</em></div><p>pomodoro, aglio, origano</p></li><li><div class="row"><b>Biancaneve</b><span class="dots"></span><em>5,00 €</em></div><p>mozzarella, basilico</p></li><li><div class="row"><b>Margherita</b><span class="dots"></span><em>5,00 €</em></div><p>pomodoro, mozzarella, basilico</p></li><li><div class="row"><b>Cipolla</b><span class="dots"></span><em>7,00 €</em></div><p>pomodoro, mozzarella, cipolla</p></li><li><div class="row"><b>Funghi</b><span class="dots"></span><em>7,00 €</em></div><p>pomodoro, mozzarella, funghi</p></li><li><div class="row"><b>Greca</b><span class="dots"></span><em>7,00 €</em></div><p>pomodoro, mozzarella, olive</p></li><li><div class="row"><b>Melanzana</b><span class="dots"></span><em>7,00 €</em></div><p>pomodoro, mozzarella, melanzane</p></li><li><div class="row"><b>Napoletana</b><span class="dots"></span><em>7,00 €</em></div><p>pomodoro, mozzarella, acciughe</p></li><li><div class="row"><b>Patate</b><span class="dots"></span><em>7,00 €</em></div><p>pomodoro, mozzarella, patatine fritte*</p></li><li><div class="row"><b>Rucola</b><span class="dots"></span><em>7,00 €</em></div><p>pomodoro, mozzarella, rucola</p></li><li><div class="row"><b>Wurstel</b><span class="dots"></span><em>7,00 €</em></div><p>pomodoro, mozzarella, wurstel</p></li></ul><p class="foot">* prodotto surgelato</p></section><section id="speciali"><h2><span class="dia"></span>Pizze speciali<i></i></h2><figure class="ph sm"><img src="img/speciali.jpg" alt="Pizze speciali" width="654" height="273"></figure><ul><li><div class="row"><b>Principessa</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, wurstel, fontina</p></li><li><div class="row"><b>Bismark</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, prosciutto, uovo</p></li><li><div class="row"><b>Bufala</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella di bufala</p></li><li><div class="row"><b>Diavola</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, salamino piccante</p></li><li><div class="row"><b>Donald Duck</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, spinaci, gorgonzola</p></li><li><div class="row"><b>Friarielli</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, friarielli</p></li><li><div class="row"><b>Gorgonzola</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, gorgonzola</p></li><li><div class="row"><b>Maratona</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, prosciutto, fontina</p></li><li><div class="row"><b>Prosciutto</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, prosciutto cotto</p></li><li><div class="row"><b>Prosciutto e funghi</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, prosciutto, funghi</p></li><li><div class="row"><b>Parmigiana</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, melanzane, parmigiano</p></li><li><div class="row"><b>Romana</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, olive nere, acciughe, capperi</p></li><li><div class="row"><b>Salsiccia</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, salsiccia</p></li><li><div class="row"><b>Tedesca</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, uovo, wurstel</p></li><li><div class="row"><b>Tonno e cipolla</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, tonno, cipolla</p></li><li><div class="row"><b>Gustosa</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, fontina, melanzane</p></li><li><div class="row"><b>Paesana</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, salsiccia fresca, funghi</p></li><li><div class="row"><b>Italia</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro fresco, mozzarella, rucola</p></li><li><div class="row"><b>Vegetariana</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, verdure di stagione</p></li><li><div class="row"><b>Salsiccia e wurstel</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, salsiccia, wurstel</p></li><li><div class="row"><b>Sfinge</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, carne di kebab*</p></li><li><div class="row"><b>Americana</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, wurstel, patatine fritte*</p></li><li><div class="row"><b>Quattro formaggi</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, formaggi misti</p></li><li><div class="row"><b>Certosino</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro fresco, stracchino, rucola</p></li><li><div class="row"><b>Acropoli</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, salamino, prosciutto, funghi, fontina</p></li><li><div class="row"><b>Marsiglia</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, cipolla, prosciutto, gorgonzola</p></li><li><div class="row"><b>Capricciosa</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, prosciutto, funghi, olive, carciofini, salamino</p></li><li><div class="row"><b>Quattro stagioni</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, carciofi, funghi, prosciutto cotto, olive</p></li><li><div class="row"><b>Simpatica</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, fontina, funghi, olive, gorgonzola</p></li><li><div class="row"><b>Salsiccia e friarielli</b><span class="dots"></span><em>8,00 €</em></div><p>mozzarella, salsiccia, friarielli</p></li><li><div class="row"><b>Sorpresa Mimmo</b><span class="dots"></span><em>8,00 €</em></div><p>ingredienti a sorpresa</p></li><li><div class="row"><b>Pizza kebab speciale</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, carne di kebab*, insalata, pomodoro, cipolla, salse</p></li></ul></section><section id="calzoni"><h2><span class="dia"></span>Calzoni<i></i></h2><figure class="ph"><img src="img/calzoni.jpg" alt="Calzoni" width="900" height="1031"></figure><ul><li><div class="row"><b>Calzone della casa</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, prosciutto, funghi</p></li><li><div class="row"><b>Calzone Sfinge</b><span class="dots"></span><em>8,00 €</em></div><p>pomodoro, mozzarella, carne di kebab*</p></li></ul></section><section id="maxi"><h2><span class="dia"></span>Pizze Maxi Ø 46<i></i></h2><ul><li><div class="row"><b>Pizza Maxi Margherita</b><span class="dots"></span><em>10,00 €</em></div><p>pomodoro, mozzarella</p></li><li><div class="row"><b>Pizza Maxi Kebab</b><span class="dots"></span><em>20,00 €</em></div><p>pomodoro, mozzarella, carne di kebab*, insalata, pomodoro, cipolla, salse</p></li><li><div class="row"><b>Pizza Maxi a scelta</b><span class="dots"></span><em>20,00 €</em></div><p>a scelta tra le nostre pizze</p></li></ul></section><section id="farinata"><h2><span class="dia"></span>Farinata<i></i></h2><figure class="ph sm"><img src="img/farinata.jpg" alt="Farinata" width="654" height="425"></figure><ul><li><div class="row"><b>Classica</b><span class="dots"></span><em>3,00 €</em></div></li><li><div class="row"><b>Prosciutto e fontina</b><span class="dots"></span><em>5,00 €</em></div></li><li><div class="row"><b>Salamino picc. e gorgonzola</b><span class="dots"></span><em>5,00 €</em></div></li><li><div class="row"><b>Salsiccia e friarielli</b><span class="dots"></span><em>5,00 €</em></div></li></ul></section><section id="kebab"><h2><span class="dia"></span>Kebab<i></i></h2><p class="sub">Panino o arrotolato, a tua scelta</p><figure class="ph"><img src="img/kebab.jpg" alt="Kebab" width="900" height="713"></figure><ul><li><div class="row"><b>Kebab</b><span class="dots"></span><em>5,00 €</em></div><p>kebab*, insalata, pomodoro, cipolla, verza, salse</p></li><li><div class="row"><b>Kebab Maxi arrotolato</b><span class="dots"></span><em>8,00 €</em></div><p>kebab*, insalata, pomodoro, cipolla, verza, salse</p></li></ul></section><section id="panini"><h2><span class="dia"></span>Panini e arrotolati<i></i></h2><ul><li><div class="row"><b>Falafel</b><span class="dots"></span><em>5,00 €</em></div><p>panino o arrotolato · falafel*, insalata, pomodoro, cipolla, verza, salse</p></li><li><div class="row"><b>Hamburger</b><span class="dots"></span><em>5,00 €</em></div><p>carne di vitello*, insalata, pomodoro, cipolla, verza, salse</p></li><li><div class="row"><b>Hot dog</b><span class="dots"></span><em>3,00 €</em></div><p>wurstel, salse</p></li></ul></section><section id="piatti"><h2><span class="dia"></span>Piatti<i></i></h2><ul><li><div class="row"><b>Piatto kebab</b><span class="dots"></span><em>7,00 €</em></div><p>kebab*, insalata, pomodoro, cipolla, verza, patatine fritte*, salse</p></li><li><div class="row"><b>Piatto falafel</b><span class="dots"></span><em>7,00 €</em></div><p>falafel*, insalata, pomodoro, cipolla, verza, patatine fritte*, salse</p></li><li><div class="row"><b>Piatto hamburger</b><span class="dots"></span><em>7,00 €</em></div><p>hamburger*, insalata, pomodoro, cipolla, verza, patatine fritte*, salse</p></li><li><div class="row"><b>Piatto misto</b><span class="dots"></span><em>10,00 €</em></div><p>salsiccia, hamburger, kebab*, insalata, pomodoro, cipolla, verza, salse</p></li></ul></section><section id="menu-piatti"><h2><span class="dia"></span>Menù piatti + Coca Cola<i></i></h2><ul><li><div class="row"><b>Piatto kebab menù</b><span class="dots"></span><em>9,00 €</em></div></li><li><div class="row"><b>Piatto falafel menù</b><span class="dots"></span><em>9,00 €</em></div></li><li><div class="row"><b>Piatto hamburger menù</b><span class="dots"></span><em>9,00 €</em></div></li><li><div class="row"><b>Piatto chicken menù</b><span class="dots"></span><em>9,00 €</em></div></li><li><div class="row"><b>Piatto misto menù</b><span class="dots"></span><em>11,00 €</em></div></li></ul></section><section id="menu-panini"><h2><span class="dia"></span>Menù panini + Coca Cola<i></i></h2><p class="sub">Con patatine fritte e Coca Cola</p><figure class="ph"><img src="img/menu-panini.jpg" alt="Menù panini + Coca Cola" width="900" height="734"></figure><ul><li><div class="row"><b>Arrotolato kebab menù</b><span class="dots"></span><em>8,00 €</em></div></li><li><div class="row"><b>Panino kebab menù</b><span class="dots"></span><em>8,00 €</em></div></li><li><div class="row"><b>Hot dog menù</b><span class="dots"></span><em>8,00 €</em></div></li><li><div class="row"><b>Hamburger menù</b><span class="dots"></span><em>8,00 €</em></div></li><li><div class="row"><b>Panino chicken menù</b><span class="dots"></span><em>9,00 €</em></div></li><li><div class="row"><b>Trancio pizza menù</b><span class="dots"></span><em>6,00 €</em></div></li></ul></section><section id="snack"><h2><span class="dia"></span>Snack e fritti<i></i></h2><figure class="ph sm"><img src="img/patatine.jpg" alt="Snack e fritti" width="654" height="499"></figure><ul><li><div class="row"><b>Patatine fritte</b><span class="dots"></span><em>3,00 €</em></div><p>a porzione*</p></li></ul></section><section id="dolci"><h2><span class="dia"></span>Dolci<i></i></h2><ul><li><div class="row"><b>Focaccia Nutella</b><span class="dots"></span><em>5,00 €</em></div></li><li><div class="row"><b>Baklava</b><span class="dots"></span><em>1,00 €</em></div></li></ul></section><section id="bevande"><h2><span class="dia"></span>Bevande<i></i></h2><ul><li><div class="row"><b>Acqua in bottiglietta</b><span class="dots"></span><em>1,00 €</em></div><p>50 cl</p></li><li><div class="row"><b>The</b><span class="dots"></span><em>2,00 €</em></div></li><li><div class="row"><b>Bibite in lattina</b><span class="dots"></span><em>2,00 €</em></div><p>33 cl · Coca Cola, Fanta, Sprite</p></li><li><div class="row"><b>Coca Cola 1,5 lt</b><span class="dots"></span><em>3,50 €</em></div></li></ul></section>
+<section id="contatti"><h2><span class="dia"></span>Contatti<i></i></h2><dl>
+<dt>Ordinazioni su WhatsApp</dt><dd><a href="https://wa.me/393532317338">353 231 7338</a></dd>
+<dt>Telefono</dt><dd><a href="tel:012329679">0123 29679</a></dd>
+<dt>Orari</dt><dd>Aperti tutti i giorni<br>11:00 – 15:00 · 17:00 – 23:00</dd>
+<dt>Consegna a domicilio</dt><dd>Spesa minima 10 €<br>A Lanzo 2,00 € · Fuori Lanzo 3,00 €</dd>
+<dt>Dove siamo</dt><dd><a href="https://maps.google.com/?q=Via+Matteotti+32+Lanzo+Torinese" target="_blank" rel="noopener">Via Matteotti 32, Lanzo Torinese</a></dd></dl>
+<div class="qr"><h3>Scansiona e ordina su WhatsApp</h3><img src="img/qr-whatsapp.png" alt="QR WhatsApp" width="190" height="190"></div></section>
+<footer><img src="img/logo.jpg" alt="" width="64" height="64"><br><b>LA SFINGE</b> · Pizza &amp; Kebab · Via Matteotti 32, Lanzo Torinese<br>Tel. 0123 29679 · WhatsApp 353 231 7338</footer>
+<a class="wa" href="https://wa.me/393532317338" aria-label="Ordina su WhatsApp"><svg viewBox="0 0 24 24" fill="#0d0d0c"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Ordina su WhatsApp</a>
+</body></html>
