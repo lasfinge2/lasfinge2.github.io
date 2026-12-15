@@ -57,7 +57,7 @@ const {chromium}=require('playwright-core');
  assert.match(message,/Doppio cheddar/);assert.match(message,/Totale finale: 24,00/);
  assert.match(message,/2 × Margherita/);
  await page.goto(base);
- await page.locator('#cart-launch').waitFor();
+ await page.waitForFunction(()=>document.querySelector('#cart-launch')?.textContent?.includes('ordine · 3'));
  assert.match(await page.locator('#cart-launch').innerText(),/3/);
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
  await page.reload();await page.locator('#pizze').waitFor();

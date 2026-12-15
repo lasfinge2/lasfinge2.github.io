@@ -4,11 +4,11 @@ const tracked=execFileSync('git',['ls-files','--cached','--others','--exclude-st
 const candidates=tracked.filter(f=>!f.includes('/')||/^(?:assets|data|tools|tests|\.github)\//.test(f));
 const suspect=[/gh[pousr]_[A-Za-z0-9_]{25,}/,/github_pat_[A-Za-z0-9_]{30,}/,/AKIA[A-Z0-9]{16}/,/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/];
 for(const file of new Set(candidates)){
-  if(!/\.(?:html|css|m?js|json|ya?ml|md)$/.test(file))continue;
+  if(!/\.(?:html|css|[cm]?js|json|ya?ml|md)$/.test(file))continue;
   let source;
   try{source=await readFile(file,'utf8');}catch(error){if(error.code==='ENOENT')continue;throw error;}
   if(suspect.some(r=>r.test(source)))throw new Error('Possibile credenziale in '+file);
-  if(/\.(?:m?js)$/.test(file))execFileSync(process.execPath,['--check',file]);
+  if(/\.(?:[cm]?js)$/.test(file))execFileSync(process.execPath,['--check',file]);
   if(/\.json$/.test(file))JSON.parse(source);
   if(/^assets\/js\//.test(file)&&/\b(?:eval\s*\(|new Function\b|\.innerHTML\s*=)/.test(source))throw new Error('API dinamica vietata: '+file);
 }

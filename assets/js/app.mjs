@@ -107,7 +107,16 @@ function item(product,card=false){
     el('div',{class:'item-action'},el('span',{class:'price',text:price}),action));
 }
 function offersUI(){
-  const active=activeOffers(data.offers);
+  const eligible=(p)=>p.available&&p.priceCents!==null;
+  const active=activeOffers(data.offers).filter(o=>{
+    if(o.type==='delivery')return data.settings.delivery.some(z=>z.confirmed&&z.cents>0);
+    if(o.bundle.length){
+      const members=o.bundle.map(r=>({product:data.menu.products.find(p=>p.id===r.productId),quantity:r.quantity}));
+      return members.every(r=>eligible(r.product))&&(o.type!=='fixed'||o.value<members.reduce((sum,r)=>sum+r.product.priceCents*r.quantity,0));
+    }
+    return data.menu.products.some(p=>eligible(p)&&(o.type!=='fixed'||o.value<p.priceCents)&&
+      (o.productScope==='all'||o.products.includes(p.id)||o.category===p.category));
+  });
   const fingerprint=active.map(o=>o.id).join(',')+':'+JSON.stringify(active);
   if(lastOffers===fingerprint)return;
   lastOffers=fingerprint;
@@ -202,6 +211,7 @@ async function main(){
   data=await fetchCatalog();
   cart=createCart(data,fetchCatalog,replaceData);
   replaceData(data);
+  byId('menu').setAttribute('aria-busy','false');
   search.addEventListener('input',browse);
   window.addEventListener('scroll',()=>{
     if(processingScroll)return;
@@ -224,6 +234,7 @@ async function main(){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 main().catch(error=>{
+  byId('menu').setAttribute('aria-busy','false');
   notice(byId('availability'),(error instanceof SyntaxError?'Il menù contiene dati non validi.':error.message)+' Puoi contattare il negozio dai recapiti indicati.');
   document.querySelectorAll('[data-open-cart]').forEach(button=>button.disabled=true);
 });
