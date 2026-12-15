@@ -18,6 +18,11 @@
   const whatsapp = byId('order-whatsapp');
   const status = byId('order-status');
   const notice = byId('order-unpriced');
+  const deliveryForm = byId('order-delivery');
+  const delivery = byId('order-needs-delivery');
+  const deliveryFields = byId('order-address-fields');
+  const address = byId('order-address');
+  const intercom = byId('order-intercom');
   const people = [[]];
   const personName = (index) => `Persona ${index + 1}`;
   const subtotal = (entries) => entries.reduce((sum, item) => sum + (item.cents ?? 0) * item.quantity, 0);
@@ -32,7 +37,6 @@
     total.textContent = amountLabel('Totale prodotti', entries);
     notice.hidden = !unknownPrice(entries);
     whatsapp.hidden = count === 0;
-    if (count === 0) whatsapp.removeAttribute('href');
     groups.innerHTML = count === 0 ? '<p>Aggiungi i piatti dal menù per iniziare.</p>' : people.map((items, person) => {
       const lines = items.map((item, index) => {
         const label = esc(item.name);
@@ -48,9 +52,19 @@
       }).join('');
       return `<div><h3>${personName(person)}</h3>${lines || '<p>Nessun piatto.</p>'}${items.length ? `<span class="order-group-total">${amountLabel('Subtotale', items)}</span>` : ''}</div>`;
     }).join('');
-    if (count === 0) return;
+  }
+
+  function sendOrder(event) {
+    event.preventDefault();
+    const entries = people.flat();
+    if (entries.length === 0 || !deliveryForm.reportValidity()) return;
 
     const message = ['Ciao, vorrei ordinare da La Sfinge 2.'];
+    if (delivery.checked) {
+      message.push('', 'Consegna a domicilio', `Indirizzo: ${address.value.trim()}`);
+      const name = intercom.value.trim();
+      if (name) message.push(`Citofono: ${name}`);
+    }
     people.forEach((items, person) => {
       if (items.length === 0) return;
       message.push('', personName(person));
@@ -63,7 +77,7 @@
     message.push('', amountLabel('Totale prodotti', entries));
     const url = new URL(info.whatsappLink);
     url.searchParams.set('text', message.join('\n'));
-    whatsapp.href = url.href;
+    window.open(url.href, '_blank', 'noopener,noreferrer');
   }
 
   function add(name, cents, details = '') {
@@ -95,6 +109,16 @@
     container.append(button);
   }
 
+  function updateDelivery() {
+    deliveryFields.hidden = !delivery.checked;
+    address.required = delivery.checked;
+    address.setCustomValidity(delivery.checked && !address.value.trim() ? 'Inserisci l’indirizzo di consegna.' : '');
+  }
+
+  delivery.addEventListener('change', updateDelivery);
+  address.addEventListener('input', updateDelivery);
+  deliveryForm.addEventListener('submit', sendOrder);
+  updateDelivery();
   personOption(0);
   byId('order-new-person').addEventListener('click', () => {
     people.push([]);

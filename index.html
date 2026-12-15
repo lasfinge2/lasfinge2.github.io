@@ -116,6 +116,13 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 .order-dialog button{cursor:pointer}
 .order-people{justify-content:flex-start;align-items:end;flex-wrap:wrap;margin:15px 0}
 .order-people label{display:grid;gap:4px;color:var(--grigio);font-size:13px;font-weight:700}
+.order-delivery{margin:12px 0;padding:10px 0;border-top:1px solid rgba(212,175,55,.25)}
+.order-delivery-toggle{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;font-weight:700;cursor:pointer}
+.order-delivery-toggle input{width:16px;height:16px;accent-color:var(--verde)}
+.order-delivery-fields{display:grid;gap:8px;margin-top:8px}
+.order-delivery-fields label{display:grid;gap:4px;color:var(--grigio);font-size:13px;font-weight:700}
+.order-delivery-fields input{width:100%;min-height:42px;padding:8px 10px;border:1px solid rgba(212,175,55,.55);border-radius:8px;background:#171711;color:var(--bianco);font:500 16px Montserrat,system-ui,sans-serif}
+.order-delivery-fields input::placeholder{color:var(--grigio);opacity:.75}
 .order-groups h3{margin:12px 0 4px;color:var(--oro);font-size:15px}
 .order-line{padding:9px 0;border-bottom:1px solid rgba(212,175,55,.25)}
 .order-line strong{font-size:14px}
@@ -125,7 +132,7 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 .order-group-total{display:block;text-align:right;padding-top:5px}
 .order-end{flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--oro)}
 .order-end output{color:var(--oro);font-weight:800}
-.order-end a{display:inline-block;padding:10px 12px;border-radius:999px;background:var(--verde);color:#0d0d0c;font-size:13px;font-weight:800;text-decoration:none}
+.order-end #order-whatsapp{padding:10px 12px;border:0;border-radius:999px;background:var(--verde);color:#0d0d0c;font-size:13px;font-weight:800}
 </style>
 </head>
 <body>
@@ -177,9 +184,20 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
     <button type="button" id="order-new-person">Aggiungi persona</button>
   </div>
   <div class="order-groups" id="order-groups"></div>
+  <form class="order-delivery" id="order-delivery">
+    <label class="order-delivery-toggle"><input type="checkbox" id="order-needs-delivery" aria-controls="order-address-fields"> Consegna a domicilio</label>
+    <div class="order-delivery-fields" id="order-address-fields" hidden>
+      <label>Indirizzo di consegna
+        <input type="text" id="order-address" autocomplete="street-address" maxlength="180" placeholder="Via, numero civico e comune">
+      </label>
+      <label>Nome sul citofono (facoltativo)
+        <input type="text" id="order-intercom" maxlength="80">
+      </label>
+    </div>
+  </form>
   <div class="order-end">
     <output id="order-total" aria-live="polite"></output>
-    <a id="order-whatsapp" target="_blank" rel="noopener" hidden>Apri su WhatsApp</a>
+    <button type="submit" form="order-delivery" id="order-whatsapp" hidden>Apri su WhatsApp</button>
   </div>
   <p id="order-unpriced" hidden>Chiedi su WhatsApp i prezzi dei prodotti indicati come da confermare.</p>
 </dialog>
@@ -230,7 +248,7 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 
 })();
 </script>
-<script src="order.js?v=carrello-1"></script>
+<script src="order.js?v=consegna-1"></script>
 <script src="tacos-order.js?v=carrello-1"></script>
 </body>
 </html>
