@@ -1,5 +1,5 @@
 (function () {
-  const { tacos, info } = window.MENU;
+  const { tacos } = window.MENU;
   const euros = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
   const price = (amount) => euros.format(amount);
   const meatCount = (amount) => amount === 1 ? '1 tipo di carne' : `${amount} tipi di carne`;
@@ -44,9 +44,10 @@
         </fieldset>
         ${choices('cheddar', [`Doppio cheddar (+${price(tacos.cheddarPrice)})`])}
         <p class="tacos-error" role="alert" hidden></p>
+        <p class="note tacos-added" role="status"></p>
         <div class="tacos-summary">
           <output aria-live="polite"></output>
-          <button type="submit">Ordina su WhatsApp</button>
+          <button type="submit">Aggiungi all’ordine</button>
         </div>
       </form>`);
 
@@ -59,6 +60,7 @@
     const sauceCount = form.querySelector(`#${section.id}-sauce-count strong`);
     const total = form.querySelector('output');
     const error = form.querySelector('.tacos-error');
+    const added = form.querySelector('.tacos-added');
 
     function selection() {
       const size = tacos.sizes[format.value];
@@ -79,6 +81,7 @@
       sauceCount.textContent = `${order.sauces.length} di 2 selezionate`;
       total.textContent = `Totale ${price(order.total)}`;
       error.hidden = true;
+      added.textContent = '';
     }
 
     function report(message, group) {
@@ -99,17 +102,15 @@
         report('Scegli 2 salse diverse.', sauces);
         return;
       }
-      const message = [
-        `Ciao, vorrei ordinare ${isMenu ? 'un menù tacos' : 'un tacos'} ${order.size.label}.`,
+      const details = [
         `Carne: ${order.meats.map((input) => input.value).join(', ')}`,
         `Salse: ${order.sauces.map((input) => input.value).join(', ')}`
       ];
-      if (cheddar.checked) message.push(`Extra: doppio cheddar (+${price(tacos.cheddarPrice)})`);
-      if (isMenu) message.push('Menù con patatine fritte e bibita');
-      message.push(`Totale: ${price(order.total)}`);
-      const url = new URL(info.whatsappLink);
-      url.searchParams.set('text', message.join('\n'));
-      window.location.assign(url.href);
+      if (cheddar.checked) details.push(`Doppio cheddar (+${price(tacos.cheddarPrice)})`);
+      if (isMenu) details.push('Con patatine fritte e bibita');
+      const name = `${isMenu ? 'Menù Tacos' : 'Tacos'} ${order.size.label}`;
+      const person = window.SfingeOrder.add(name, order.total * 100, details.join(' · '));
+      added.textContent = `Aggiunto a ${person}.`;
     });
 
     refresh();
