@@ -27,7 +27,7 @@ export function createCart(initial,readFresh,changed){
   }
   function orderTotal(){
     const total=quote(rows,data.offers,zone());
-    const parts=[['Subtotale prodotti',total.subtotal],['Supplementi',total.supplements],['Sconti',-total.discount],['Consegna',total.delivery],['Totale '+(total.partial?'indicativo':'finale'),total.total]];
+    const parts=[['Subtotale prodotti',total.subtotal],['Supplementi',total.supplements],['Sconti',total.discount?-total.discount:0],['Consegna',total.delivery],['Totale '+(total.partial?'indicativo':'finale'),total.total]];
     summary.replaceChildren(...parts.flatMap(([label,value],i)=>[
       el('dt',{text:label,class:i===4?'total':null}),
       el('dd',{text:money(value),class:i===4?'total':null})
@@ -52,7 +52,7 @@ export function createCart(initial,readFresh,changed){
   }
   function consume(index, value){
     const row=rows[index];
-    if(!row)return;
+    if(!row||(value>0&&rows.reduce((sum,r)=>sum+r.quantity,0)>=500))return;
     row.quantity+=value;
     if(row.quantity<=0)rows.splice(index,1);
     persist();render();
@@ -97,7 +97,7 @@ export function createCart(initial,readFresh,changed){
   }
   function add(product,options={}, drink=''){
     const config=configurations(product,options,data.menu.products);
-    if(!product.available||!config.complete)return false;
+    if(!product.available||!config.complete||rows.reduce((sum,r)=>sum+r.quantity,0)>=500)return false;
     const existing=rows.find(r=>r.id===product.id&&r.person===selected&&r.drink===drink&&!r.notes&&r.available&&
       JSON.stringify(r.options)===JSON.stringify(config));
     if(existing){
@@ -192,8 +192,8 @@ export function createCart(initial,readFresh,changed){
         lines.push('',label(person));
         items.forEach(r=>{
         const unit=r.unit===null?'prezzo da confermare':money(r.unit)+' cad.';
-        const extra=[detail(r),r.notes?'Nota: '+clean(r.notes,150):''].filter(Boolean).join(' · ');
-        lines.push(r.quantity+' × '+r.product.name+' — '+unit+(extra?' ('+extra+')':''));
+          const extra=[detail(r),r.notes?'Nota: '+clean(r.notes,150):''].filter(Boolean).join(' · ');
+          lines.push(r.quantity+' × '+r.product.name+' — '+unit+(extra?' ('+extra+')':''));
         });
       });
       if(values.get('notes'))lines.push('Note: '+clean(values.get('notes')));

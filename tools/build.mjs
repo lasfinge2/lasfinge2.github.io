@@ -10,10 +10,13 @@ const data=validate({menu:await json('menu'),offers:await json('offers'),setting
 const catalogImages=[...data.menu.categories,...data.menu.products,...data.offers].map(v=>v.image).filter(Boolean);
 const images=[...new Set(['img/logo.webp','img/hero.webp','img/favicon.png','img/icon-192.png','img/icon-512.png','img/qr-whatsapp.png',...catalogImages])];
 if(!images.every(imagePath))throw new Error('Percorso immagine non valido');
+const variants=(await readdir(new URL('img/',root)))
+  .filter(name=>/-(?:480|768)\.webp$/.test(name)&&images.includes('img/'+name.replace(/-\d+\.webp$/,'.webp')))
+  .map(name=>'img/'+name);
 const fonts=['montserrat-latin-400-normal.woff2','montserrat-latin-700-normal.woff2','montserrat-latin-800-normal.woff2'].map(n=>'fonts/'+n);
 const files=['index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
   'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs',
-  'data/menu.json','data/settings.json','data/opening-hours.json','data/offers.json',...images,...fonts];
+  'data/menu.json','data/settings.json','data/opening-hours.json','data/offers.json',...images,...variants,...fonts];
 try{await stat(out);throw new Error('La cartella dist esiste già. Rimuovi la copia generata prima di una nuova build.');}
 catch(error){if(error.code!=='ENOENT')throw error;}
 const revision=createHash('sha256');
@@ -32,8 +35,8 @@ for(const file of files){
   }else if(file==='index.html'||file==='robots.txt'||file==='sitemap.xml'){
     const source=await readFile(new URL(file,root),'utf8');
     const original='https://lasfinge2.github.io/';
-    const tail=file==='index.html'?source.replace(original+'img/hero.webp',escape(image)):source;
-    await writeFile(destination,tail.replaceAll(original,escape(canonical.href)));
+    const content=source.replace(/https:\/\/lasfinge2\.github\.io\/(?:img\/hero\.webp)?/g,match=>escape(match===original?canonical.href:image));
+    await writeFile(destination,content);
   }else await cp(new URL(file,root),destination);
 }
 async function tree(dir,prefix=''){

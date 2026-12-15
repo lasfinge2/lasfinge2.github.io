@@ -110,8 +110,10 @@ export function configurations(product, saved={}, catalog=[]) {
 export function hydrate(saved,products) {
   const lookup=new Map(products.map(p=>[p.id,p]));
   if(!Array.isArray(saved))return [];
+  let remaining=500;
   return saved.slice(0,200).flatMap(r=>{
-    if(!record(r)||!id(r.id)||!int(r.person,0,29)||!int(r.quantity,1,LIMIT))return [];
+    if(!record(r)||!id(r.id)||!int(r.person,0,29)||!int(r.quantity,1,LIMIT)||r.quantity>remaining)return [];
+    remaining-=r.quantity;
     const product=lookup.get(r.id);
     // Unavailable and removed items stay visible until the customer removes them.
     const options=product?configurations(product,r.options,products):{choices:{},extras:[],flavors:[],complete:false};
@@ -153,15 +155,17 @@ export function quote(lines,offers,zone=null,now=new Date()){
     let discount=0;
     const apply=items=>{
       let value=reduction(o,items.reduce((s,u)=>s+u.remaining,0));
+      if(!value)return false;
       discount+=value;
       for(const u of items){const part=Math.min(u.remaining,value);u.remaining-=part;value-=part;u.uses.push(o);}
+      return true;
     };
     if(o.bundle.length){
       for(;;){
         const pool=eligible();
         const match=o.bundle.flatMap(r=>pool.filter(u=>u.id===r.productId).slice(0,r.quantity));
         if(match.length!==o.bundle.reduce((s,r)=>s+r.quantity,0))break;
-        apply(match);
+        if(!apply(match))break;
       }
     }else{
       eligible().filter(u=>o.productScope==='all'||o.products.includes(u.id)||o.category===u.category).forEach(u=>apply([u]));

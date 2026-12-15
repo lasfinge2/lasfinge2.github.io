@@ -24,15 +24,16 @@ header{background:radial-gradient(ellipse at top,#352a15,var(--bg) 75%);border-b
 .logo{width:100%;height:auto}
 .tag{color:var(--gold);font-size:.84rem;margin-top:.25rem;font-weight:700}
 .address,.open-status{font-size:.81rem;margin-top:.15rem}
-.open-status{color:var(--green)}
+.open-status{color:var(--green);min-height:1.22rem}
 .header-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px}
 .pill{display:inline-flex;align-items:center;text-decoration:none}
 .toolbar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:.5rem 0}
 input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem;background:var(--panel);color:var(--text)}
 input[type=checkbox],input[type=radio]{accent-color:var(--green);height:1.1rem;width:1.1rem}
-nav{display:flex;gap:.45rem;overflow-x:auto;padding:.45rem 0 .1rem;scrollbar-width:thin}
+nav{display:flex;min-height:53px;gap:.45rem;overflow-x:auto;padding:.45rem 0 .1rem;scrollbar-width:thin}
 nav a{white-space:nowrap;padding:.45rem .65rem;min-height:44px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:.81rem;display:flex;align-items:center;color:var(--gold)}
 nav a[aria-current]{background:var(--gold);color:var(--bg);font-weight:800}
+#menu{min-height:105vh}
 section{padding:1.1rem 0;border-bottom:1px solid var(--line)}
 section > p{color:var(--muted);font-size:.87rem}
 .cards,.fields,.offer-list{display:grid;gap:.65rem}
