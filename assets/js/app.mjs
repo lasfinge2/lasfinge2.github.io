@@ -2,15 +2,21 @@ import {activeOffers,configurations,money,opening,rome,validate} from './core.mj
 import {byId,el,notice,picture} from './dom.mjs';
 import {createCart} from './cart.mjs';
 
-const documents={menu:'menu',settings:'settings',hours:'opening-hours',offers:'offers'};
+import {publicCatalog} from './backend.mjs';
+
+const documents={menu:'menu',settings:'settings',hours:'opening-hours'};
 async function fetchCatalog(){
+  try{
+    if(navigator.onLine)return await publicCatalog();
+  }catch{
+    // The emergency catalog is available even if Supabase cannot be reached.
+  }
   const entries=await Promise.all(Object.entries(documents).map(async([key,file])=>{
     const response=await fetch('./data/'+file+'.json',{cache:'no-store'});
-    if(!response.ok)throw new Error('Dati del menù non disponibili. Riprova tra poco.');
-    return [key,await response.json(),response.headers.get('X-Menu-Offline')==='1'];
+    if(!response.ok)throw new Error('Menù di emergenza non disponibile.');
+    return [key,await response.json()];
   }));
-  const data=Object.fromEntries(entries.map(([key,value])=>[key,value]));
-  return {...validate(data),offline:entries.some(([, ,offline])=>offline)||!navigator.onLine};
+  return {...validate({...Object.fromEntries(entries),offers:[]}),offline:true};
 }
 const normalize=text=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const catalog=byId('menu-list'), categoryNav=byId('categories'), search=byId('search');
@@ -26,7 +32,7 @@ function formatClosed(state){
 }
 function status(){
   byId('open-status').textContent=formatClosed(opening(data.hours));
-  notice(byId('availability'),data.offline||!navigator.onLine?'Menù offline. I prezzi potrebbero essere cambiati. Riconnettiti per inviare un ordine.':'');
+  notice(byId('availability'),data.offline||!navigator.onLine?'Menù di emergenza. Prezzi da verificare. Contatta il negozio per ordinare.':'');
   cart?.setOnline(navigator.onLine&&!data.offline);
 }
 
@@ -202,10 +208,17 @@ function contact(){
 function replaceData(next){
   data=next;lastOffers='';browse();offersUI();contact();status();
 }
+let refreshing=false;
 async function refreshOnline(){
+  if(refreshing)return;
+  refreshing=true;
   try{
-    const next=await fetchCatalog();cart.useData(next);replaceData(next);
-  }catch{data.offline=true;status();}
+    const next=await fetchCatalog();
+    cart.useData(next);replaceData(next);
+  }catch{
+    data={...data,offline:true,offers:[]};
+    cart.useData(data);replaceData(data);
+  }finally{refreshing=false;}
 }
 async function main(){
   data=await fetchCatalog();
@@ -228,9 +241,12 @@ async function main(){
       else {await navigator.clipboard.writeText(link);byId('share-status').textContent='Link copiato.';}
     }catch(error){if(error.name!=='AbortError')byId('share-status').textContent=link;}
   };
-  window.addEventListener('offline',()=>{data.offline=true;status();});
+  window.addEventListener('offline',()=>{
+    data={...data,offline:true,offers:[]};cart.useData(data);replaceData(data);
+  });
   window.addEventListener('online',refreshOnline);
-  setInterval(()=>{status();offersUI();cart.refreshTotals();},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOnline();});
+  setInterval(()=>{if(!document.hidden)refreshOnline();},60000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 main().catch(error=>{

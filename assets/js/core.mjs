@@ -45,7 +45,7 @@ export function validate(data) {
       !record(hours.exceptions)||!Object.entries(hours.exceptions).every(([d,v])=>date(d)&&slots(v))) fail('orari');
   const types=['fixed','percent','amount','delivery'];
   const offer=o=>record(o)&&id(o.id)&&required(o.name,100)&&str(o.description,600)&&types.includes(o.type)&&
-    int(o.value,0,o.type==='percent'?100:500000)&&typeof o.active==='boolean'&&int(o.priority,0,10000)&&
+    int(o.value,0,o.type==='percent'?100:500000)&&typeof o.active==='boolean'&&optional(o.archived,v=>typeof v==='boolean')&&!(o.archived&&o.active)&&int(o.priority,0,10000)&&
     optional(o.start,dateTime)&&optional(o.end,dateTime)&&(!o.start||!o.end||o.start<o.end)&&
     optional(o.days,v=>array(v,x=>int(x,0,6),7))&&optional(o.slots,slots)&&optional(o.image,imagePath)&&
     optional(o.conditions,str)&&optional(o.minimumCents,int)&&array(o.products,x=>products.has(x),100)&&
@@ -86,7 +86,7 @@ export function opening(hours, now=new Date()) {
 export function activeOffers(offers,now=new Date()) {
   const r=rome(now);
   return offers.filter(o=>{
-    if(!o.active||(o.start&&r.stamp<o.start)||(o.end&&r.stamp>=o.end))return false;
+    if(!o.active||o.archived||(o.start&&r.stamp<o.start)||(o.end&&r.stamp>=o.end))return false;
     const day=d=>!o.days?.length||o.days.includes(d);
     if(!o.slots?.length)return day(r.weekday);
     return o.slots.some(([a,b])=>b>=a

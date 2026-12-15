@@ -159,23 +159,27 @@ export function createCart(initial,readFresh,changed){
   byId('clear-cart').onclick=()=>{if(rows.length&&confirm('Svuotare il carrello?')){rows=[];persist();render();}};
   fields.addEventListener('change',delivery);
   fields.addEventListener('submit',async e=>{
-    e.preventDefault();if(working||!rows.length)return;
+    e.preventDefault();if(working||!online||!rows.length)return;
     let values=new FormData(fields);
     if(!clean(values.get('name'),80)){notice(feedback,'Inserisci il nome del cliente.');fields.elements.name.focus();return;}
     if(values.get('fulfilment')==='delivery'&&['address','number','city'].some(k=>!clean(values.get(k)))){
       notice(feedback,'Completa indirizzo, numero civico e comune.');return;
     }
+    const shown=orderTotal();
     working=true;render();notice(feedback,'Verifica del menù in corso…');
     try{
       const latest=await readFresh();
-      if(latest.offline)throw new Error('Connessione assente. I prezzi devono essere verificati online.');
       useData(latest);changed(latest);
+      if(latest.offline)throw new Error('Menù di emergenza. Contatta il negozio per ordinare.');
       values=new FormData(fields);
       if(rows.some(r=>!r.available||r.review||r.optionsChanged)){notice(feedback,'Il menù è stato aggiornato. Controlla prezzi e disponibilità prima di continuare.');return;}
       if(!opening(data.hours).open&&(!data.settings.preorders||!values.get('time'))){
         notice(feedback,data.settings.preorders?'Indica l’orario desiderato per il preordine.':'Il locale è chiuso. Potrai inviare l’ordine all’apertura.');return;
       }
       const total=orderTotal();
+      if(total.total!==shown.total||total.delivery!==shown.delivery||total.discount!==shown.discount){
+        notice(feedback,'Totale aggiornato. Controlla il riepilogo prima di continuare.');return;
+      }
       const mode=values.get('fulfilment')==='delivery';
       const z=zone();
       if(mode&&!z){notice(feedback,'Seleziona una zona disponibile.');return;}

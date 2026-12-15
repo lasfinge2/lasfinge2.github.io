@@ -1,0 +1,33 @@
+:root{color-scheme:dark;--text:#f7f1e4;--gold:#e4b93f;--line:#66532a;--paper:#171613;--field:#23201a}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0e0e;color:var(--text);font:1rem/1.45 system-ui,sans-serif}
+main{width:min(980px,100% - 24px);margin:1rem auto 3rem}
+header{background:#1e1a12;color:var(--gold);border-radius:12px;padding:1rem 1.3rem}
+h1,h2,h3,p{margin:0 0 .45rem}
+nav,.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}
+button,input,textarea,select{font:inherit}
+button{min-height:44px;padding:.45rem .7rem;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--text);cursor:pointer}
+button[aria-current],button.primary{background:var(--gold);color:#17120a}
+:focus-visible{outline:2px solid #91c962;outline-offset:3px}
+section{padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+form,fieldset{display:grid;gap:.65rem}
+fieldset{min-width:0;border:1px solid var(--line);border-radius:6px}
+legend{font-weight:700;color:var(--gold)}
+label{display:grid;gap:.2rem;font-weight:600}
+label.check{display:flex;align-items:center;font-weight:400;gap:.4rem}
+input:not([type=checkbox]),textarea,select{width:100%;padding:.4rem .5rem;min-height:42px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--text)}
+.controls{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+small,p{color:#ddd3ab}
+header p{color:var(--text)}
+#status{min-height:1.55rem;font-weight:700}
+.card{border:1px solid var(--line);border-radius:6px;padding:.6rem;margin:.45rem 0}
+[hidden]{display:none!important}
+#access{max-width:32rem;margin:2rem auto}
+#mfa-qr{display:block;background:white;padding:.5rem;margin:.75rem 0}
+#mfa-key{display:block;overflow-wrap:anywhere;letter-spacing:.08em}
+#revision{color:#ddd3ab}
+button:disabled{opacity:.55;cursor:default}
+#workspace .card{overflow-wrap:anywhere}
+
+section,form,label,select{min-width:0}
+@media (max-width:460px){#admin,#workspace{padding:.75rem}}

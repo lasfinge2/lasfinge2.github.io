@@ -1,0 +1,9 @@
+project_id = "la-sfinge-2"
+
+[auth]
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

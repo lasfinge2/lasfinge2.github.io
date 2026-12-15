@@ -1,11 +1,22 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
+const {readFileSync}=require('node:fs');
+const {join}=require('node:path');
 (async()=>{
  const base=process.env.SFINGE_PREVIEW||'http://127.0.0.1:8765/';
  const args=['--no-sandbox','--disable-dev-shm-usage'];
  if(process.platform==='darwin')args.push('--single-process','--no-zygote','--in-process-gpu');
  const browser=await chromium.launch({executablePath:process.env.SFINGE_CHROME||'/usr/bin/google-chrome',headless:true,args});
  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
+ const source=name=>JSON.parse(readFileSync(join(__dirname,'../../data',name+'.json')));
+ const snapshot={menu:source('menu'),settings:source('settings'),hours:source('opening-hours'),offers:source('offers'),
+  revision:'1',asOf:'2026-07-12T16:30:00Z'};
+ let unavailable=false,invalid=false;
+ await ctx.route('**/backend-config.json',route=>route.fulfill({json:{
+   apiUrl:new URL(base).origin,publishableKey:'sb_publishable_local_test_fixture_only'
+ }}));
+ await ctx.route('**/rest/v1/rpc/get_public_catalog',route=>unavailable?
+   route.fulfill({status:503,body:'Unavailable'}):route.fulfill({json:invalid?{...snapshot,menu:null}:snapshot}));
  const page=await ctx.newPage();const errors=[];const logs=[];
  page.on('pageerror',e=>errors.push(String(e)));
  page.on('console',m=>{if(m.type()==='error')logs.push(m.text());});
@@ -59,12 +70,30 @@ const {chromium}=require('playwright-core');
  await page.goto(base);
  await page.waitForFunction(()=>document.querySelector('#cart-launch')?.textContent?.includes('ordine · 3'));
  assert.match(await page.locator('#cart-launch').innerText(),/3/);
+ snapshot.menu.products.find(p=>p.name==='Margherita').priceCents=650;
+ snapshot.settings.delivery.find(z=>z.city==='Lanzo Torinese').cents=325;
+ snapshot.revision='2';
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await page.locator('#pizze article').filter({hasText:'Margherita'}).first()
+   .getByText(/6,50/).waitFor();
+ assert.match(await page.locator('#contacts').innerText(),/3,25/);
+ unavailable=true;
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await page.getByText('Menù di emergenza.',{exact:false}).first().waitFor();
+ await page.locator('#cart-launch').click();
+ assert.equal(await page.getByRole('button',{name:'Apri su WhatsApp'}).isDisabled(),true);
+ await page.getByRole('button',{name:'Chiudi ordine',exact:true}).click();
+ unavailable=false;
+ invalid=true;
+ await page.reload();await page.locator('#pizze').waitFor();
+ assert.match(await page.locator('#availability').innerText(),/Menù di emergenza/);
+ invalid=false;
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
  await page.reload();await page.locator('#pizze').waitFor();
  await ctx.setOffline(true);
  await page.reload();
  await page.locator('#pizze').waitFor();
- assert.match(await page.locator('#availability').innerText(),/offline/);
+ assert.match(await page.locator('#availability').innerText(),/Menù di emergenza/);
  await page.locator('#cart-launch').click();
  assert.equal(await page.getByRole('button',{name:'Apri su WhatsApp'}).isDisabled(),true);
  assert.equal(errors.length,0,errors.join('\n'));assert.equal(logs.filter(l=>l.includes('Content Security Policy')).length,0,logs.join('\n'));
