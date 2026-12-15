@@ -1,0 +1,12 @@
+{
+  "name": "sfinge2-qa",
+  "private": true,
+  "scripts": {
+    "browser": "node browser.cjs",
+    "lighthouse": "lighthouse"
+  },
+  "devDependencies": {
+    "lighthouse": "13.8.0",
+    "playwright-core": "1.66.0"
+  }
+}

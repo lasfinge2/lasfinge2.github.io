@@ -1,0 +1,240 @@
+import {activeOffers,configurations,money,opening,rome,validate} from './core.mjs';
+import {byId,el,notice,picture} from './dom.mjs';
+import {createCart} from './cart.mjs';
+
+const documents={menu:'menu',settings:'settings',hours:'opening-hours',offers:'offers'};
+async function fetchCatalog(){
+  const entries=await Promise.all(Object.entries(documents).map(async([key,file])=>{
+    const response=await fetch('./data/'+file+'.json',{cache:'no-store'});
+    if(!response.ok)throw new Error('Dati del menù non disponibili. Riprova tra poco.');
+    return [key,await response.json(),response.headers.get('X-Menu-Offline')==='1'];
+  }));
+  const data=Object.fromEntries(entries.map(([key,value])=>[key,value]));
+  return {...validate(data),offline:entries.some(([, ,offline])=>offline)||!navigator.onLine};
+}
+const normalize=text=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+const catalog=byId('menu-list'), categoryNav=byId('categories'), search=byId('search');
+let data,cart,sectionNodes=[],lastOffers='',processingScroll=false;
+
+function formatClosed(state){
+  if(state.open)return 'Aperto ora';
+  const next=state.next;
+  if(!next)return 'Chiuso';
+  if(next.day===rome().day)return 'Chiuso · riapre oggi alle '+next.time;
+  const day=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(next.day));
+  return 'Chiuso · riapre '+day+' alle '+next.time;
+}
+function status(){
+  byId('open-status').textContent=formatClosed(opening(data.hours));
+  notice(byId('availability'),data.offline||!navigator.onLine?'Menù offline. I prezzi potrebbero essere cambiati. Riconnettiti per inviare un ordine.':'');
+  cart?.setOnline(navigator.onLine&&!data.offline);
+}
+
+function editProduct(product){
+  const dialog=byId('product-dialog'),form=byId('product-form');
+  byId('product-title').textContent=product.name;
+  const parts=[];
+  for(const g of product.groups){
+    const group=el('fieldset',{},el('legend',{text:g.name}),
+      el('p',{class:'subtle',text:g.min===g.max?'Scelte richieste: '+g.min:'Scelte da '+g.min+' a '+g.max}),
+      el('div',{class:'option-grid'},g.options.map(value=>el('label',{class:'check'},
+        el('input',{type:'checkbox',name:'group-'+g.id,value}),value))));
+    parts.push(group);
+  }
+  if(product.extras?.length)parts.push(el('fieldset',{},el('legend',{text:'Supplementi'}),
+    product.extras.map(e=>el('label',{class:'check'},el('input',{type:'checkbox',name:'extras',value:e.id}),e.name+' +'+money(e.priceCents)))));
+  if(product.pizzaFlavors){
+    const options=data.menu.products.filter(p=>p.available&&['pizze','speciali'].includes(p.category)&&p.priceCents!==null);
+    const flavors=Array.from({length:product.pizzaFlavors},(_,i)=>el('label',{},'Gusto '+(i+1),
+      el('select',{name:'flavors',required:true},el('option',{value:'',text:'Scegli un gusto'}),
+        options.map(p=>el('option',{value:p.id,text:p.name})))));
+    parts.push(el('fieldset',{},el('legend',{text:'Gusti della pizza maxi'}),flavors));
+  }
+  if(product.drink)parts.push(el('label',{},'Bibita desiderata',
+    el('input',{name:'drink',maxlength:65,placeholder:'Indica la bibita'})));
+  const warning=el('p',{class:'notice',role:'status',hidden:true});
+  const price=el('output',{class:'price','aria-live':'polite'});
+  form.replaceChildren(...parts,warning,price,el('button',{class:'primary',type:'submit'},'Aggiungi all’ordine'));
+  const config=()=>{
+    const fields=new FormData(form);
+    const input=Object.fromEntries(product.groups.map(g=>[g.id,fields.getAll('group-'+g.id)]));
+    input.extras=fields.getAll('extras');input.flavors=fields.getAll('flavors');
+    return [input,String(fields.get('drink')||'').trim()];
+  };
+  const update=()=>{
+    const [selections]=config();
+    for(const g of product.groups){
+      const count=selections[g.id].length;
+      const group=[...form.elements].filter(input=>input.name==='group-'+g.id);
+      group.forEach(input=>{input.disabled=!input.checked&&count>=g.max;});
+    }
+    const cents=product.priceCents===null?null:product.priceCents+
+      (product.extras||[]).filter(e=>selections.extras.includes(e.id)).reduce((acc,e)=>acc+e.priceCents,0);
+    price.textContent=cents===null?'Prezzo da confermare':'Prezzo: '+money(cents);
+    notice(warning);
+  };
+  form.onchange=update;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const [options,drink]=config();
+    if(!configurations(product,options,data.menu.products).complete){notice(warning,'Completa tutte le scelte obbligatorie.');return;}
+    if(cart.add(product,options,drink))dialog.close();
+    else notice(warning,'Quantità massima raggiunta per questa voce.');
+  };
+  update();dialog.showModal();
+}
+function customize(product){
+  return product.groups.length||product.pizzaFlavors||product.extras?.length||product.drink;
+}
+function choose(product){
+  if(customize(product))editProduct(product);
+  else if(!cart.add(product))byId('announcement').textContent='Quantità massima raggiunta.';
+}
+function item(product,card=false){
+  const price=product.priceCents===null?'Prezzo da confermare':money(product.priceCents);
+  const title=el('h3',{text:product.name});
+  const meat=product.groups.find(g=>g.id==='carne');
+  const detail=[product.description,meat?meat.min+(meat.min===1?' tipo di carne':' tipi di carne'):''].filter(Boolean).join(' · ');
+  const description=detail?el('p',{text:detail}):null;
+  const allergens=product.allergens===null?null:el('p',{text:product.allergens.length?
+    'Allergeni verificati: '+product.allergens.join(', '):'Allergeni dichiarati dal negozio: nessuno'});
+  const action=el('button',{type:'button',disabled:!product.available,
+    'aria-label':(customize(product)?'Personalizza ':'Aggiungi ')+product.name,onclick:()=>choose(product)},
+    product.available?(customize(product)?'Personalizza':'Aggiungi'):'Non disponibile');
+  const figure=product.image?picture(product.image,'Illustrazione di '+product.name):null;
+  if(card||figure)return el('article',{class:'card'},figure,title,description,allergens,el('p',{class:'price',text:price}),action);
+  return el('article',{class:'menu-item'},el('div',{},title,description,allergens),
+    el('div',{class:'item-action'},el('span',{class:'price',text:price}),action));
+}
+function offersUI(){
+  const eligible=(p)=>p.available&&p.priceCents!==null;
+  const active=activeOffers(data.offers).filter(o=>{
+    if(o.type==='delivery')return data.settings.delivery.some(z=>z.confirmed&&z.cents>0);
+    if(o.bundle.length){
+      const members=o.bundle.map(r=>({product:data.menu.products.find(p=>p.id===r.productId),quantity:r.quantity}));
+      return members.every(r=>eligible(r.product))&&(o.type!=='fixed'||o.value<members.reduce((sum,r)=>sum+r.product.priceCents*r.quantity,0));
+    }
+    return data.menu.products.some(p=>eligible(p)&&(o.type!=='fixed'||o.value<p.priceCents)&&
+      (o.productScope==='all'||o.products.includes(p.id)||o.category===p.category));
+  });
+  const fingerprint=active.map(o=>o.id).join(',')+':'+JSON.stringify(active);
+  if(lastOffers===fingerprint)return;
+  lastOffers=fingerprint;
+  const target=byId('offer-list');
+  target.className='offer-list';
+  target.replaceChildren(...active.map(o=>{
+    const original=o.bundle.length?o.bundle.reduce((acc,r)=>{
+      const p=data.menu.products.find(p=>p.id===r.productId);
+      return acc===null||p.priceCents===null?null:acc+p.priceCents*r.quantity;
+    },0):o.products.length===1?data.menu.products.find(p=>p.id===o.products[0])?.priceCents:null;
+    const value=o.type==='fixed'?money(o.value):o.type==='amount'?'−'+money(o.value):o.type==='percent'?'−'+o.value+'%':'Consegna gratuita';
+    const promotional=o.type==='fixed'?o.value:o.type==='amount'?Math.max(0,original-o.value):o.type==='percent'?original-Math.round(original*o.value/100):null;
+    return el('article',{class:'offer-card'},picture(o.image,o.name),el('h3',{text:o.name}),el('p',{text:o.description}),
+      el('p',{class:'price'},original!==null&&promotional!==null&&promotional<original
+        ?[el('del',{text:money(original)}),' ',money(promotional)]:value),
+      o.conditions?el('p',{text:o.conditions}):null);
+  }));
+  if(!active.length)target.append(el('p',{class:'subtle',text:'Nessuna promozione attiva al momento.'}));
+}
+function browse(){
+  const query=normalize(search.value.trim());
+  const sections=[];
+  const nav=[];
+  let matches=0;
+  byId('offers').hidden=Boolean(query);
+  byId('recommended').hidden=Boolean(query)||!data.settings.recommended.length;
+  if(!query){
+    const recommended=data.settings.recommended.map(id=>data.menu.products.find(p=>p.id===id)).filter(p=>p?.available);
+    byId('recommended-list').replaceChildren(...recommended.map(p=>item(p,true)));
+    byId('recommended').hidden=!recommended.length;
+    if(!byId('recommended').hidden)nav.push(['recommended','Consigliati']);
+    nav.push(['offers','Offerte']);
+  }
+  for(const category of data.menu.categories){
+    const list=data.menu.products.filter(p=>p.category===category.id&&
+      (!query||normalize([p.name,category.name,p.description,...p.ingredients].join(' ')).includes(query)));
+    if(!list.length)continue;
+    matches+=list.length;
+    nav.push([category.id,category.name]);
+    const image=!query&&category.image?picture(category.image,category.name,'category-image'+(category.compact?' compact':'')):null;
+    const container=category.id==='menu-tacos'?el('div',{class:'cards'},list.map(p=>item(p,true))):el('div',{},list.map(p=>item(p)));
+    sections.push(el('section',{id:category.id,'aria-labelledby':'title-'+category.id},
+      el('h2',{id:'title-'+category.id,text:category.name}),category.note?el('p',{text:category.note}):null,image,container));
+  }
+  catalog.replaceChildren(...sections);
+  if(query&&!matches)catalog.append(el('p',{class:'notice',text:'Nessun prodotto corrisponde alla ricerca.'}));
+  if(!query)nav.push(['allergeni','Allergeni'],['contatti','Contatti']);
+  categoryNav.replaceChildren(...nav.map(([key,label])=>el('a',{href:'#'+key,'data-section':key,text:label})));
+  sectionNodes=nav.map(([key])=>byId(key)).filter(Boolean);
+  byId('search-status').textContent=query?matches+' risultati':'';
+  highlight();
+}
+function highlight(){
+  let current=sectionNodes[0]?.id;
+  const offset=document.querySelector('.toolbar').getBoundingClientRect().height+12;
+  for(const section of sectionNodes)if(section.getBoundingClientRect().top<=offset)current=section.id;
+  categoryNav.querySelectorAll('a').forEach(a=>{
+    if(a.dataset.section===current)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
+}
+function contact(){
+  const s=data.settings;
+  const whatsapp='https://wa.me/'+s.whatsapp;
+  byId('direct-wa').href=whatsapp;byId('qr-link').href=whatsapp;
+  byId('qr-link').hidden=s.whatsapp!=='393921269273';
+  byId('call').href='tel:'+s.phone;byId('map').href=s.maps;
+  const days=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  const standard=JSON.stringify(data.hours.week[0]);
+  const slots=v=>v.map(([a,b])=>a+'–'+b).join(' · ')||'Chiuso';
+  const hours=data.hours.week.every(day=>JSON.stringify(day)===standard)?
+    [el('p',{text:'Tutti i giorni '+slots(data.hours.week[0])})]:
+    data.hours.week.map((day,i)=>el('p',{text:days[i]+' '+slots(day)}));
+  const contact=byId('contacts');
+  contact.replaceChildren(el('p',{text:s.address+', '+s.city}),el('p',{},el('a',{href:'tel:'+s.phone,text:s.phoneDisplay}),' · ',el('a',{href:whatsapp,text:s.whatsappDisplay})),...hours,
+    ...Object.entries(data.hours.exceptions).map(([d,value])=>el('p',{text:d.split('-').reverse().join('/')+' · '+slots(value)})),
+    ...s.delivery.map(z=>el('p',{text:z.label+' '+money(z.cents)+(z.confirmed?'':' · consegna da confermare')})),
+    s.loyalty?el('div',{},el('h3',{text:'Tessera fedeltà cartacea'}),el('p',{text:s.loyalty})):null,
+    s.googleReviews?el('p',{},el('a',{href:s.googleReviews,text:'Recensioni su Google'})):null,
+    ...s.social.map(link=>el('p',{},el('a',{href:link.url,text:link.name}))));
+  byId('privacy-contact').textContent=s.privacyContact||'';
+}
+function replaceData(next){
+  data=next;lastOffers='';browse();offersUI();contact();status();
+}
+async function refreshOnline(){
+  try{
+    const next=await fetchCatalog();cart.useData(next);replaceData(next);
+  }catch{data.offline=true;status();}
+}
+async function main(){
+  data=await fetchCatalog();
+  cart=createCart(data,fetchCatalog,replaceData);
+  replaceData(data);
+  byId('menu').setAttribute('aria-busy','false');
+  search.addEventListener('input',browse);
+  window.addEventListener('scroll',()=>{
+    if(processingScroll)return;
+    processingScroll=true;requestAnimationFrame(()=>{highlight();processingScroll=false;});
+  },{passive:true});
+  const initial=document.getElementById(location.hash.slice(1));
+  initial?.scrollIntoView();
+  document.querySelectorAll('dialog [data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
+  byId('top-link').onclick=e=>{e.preventDefault();window.scrollTo(0,0);};
+  byId('share').onclick=async()=>{
+    const link=new URL('./',location.href).href;
+    try{
+      if(navigator.share)await navigator.share({title:data.settings.name,url:link});
+      else {await navigator.clipboard.writeText(link);byId('share-status').textContent='Link copiato.';}
+    }catch(error){if(error.name!=='AbortError')byId('share-status').textContent=link;}
+  };
+  window.addEventListener('offline',()=>{data.offline=true;status();});
+  window.addEventListener('online',refreshOnline);
+  setInterval(()=>{status();offersUI();cart.refreshTotals();},60000);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+main().catch(error=>{
+  byId('menu').setAttribute('aria-busy','false');
+  notice(byId('availability'),(error instanceof SyntaxError?'Il menù contiene dati non validi.':error.message)+' Puoi contattare il negozio dai recapiti indicati.');
+  document.querySelectorAll('[data-open-cart]').forEach(button=>button.disabled=true);
+});

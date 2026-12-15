@@ -1,254 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La Sfinge 2 · Menù · Pizza &amp; Kebab a Lanzo Torinese</title>
-<meta name="description" content="Menù di La Sfinge 2, pizza e kebab con forno a legna. Via Roma 7/A, Lanzo Torinese. Ordina su WhatsApp 392 126 9273.">
-<meta name="theme-color" content="#101010">
-<meta property="og:title" content="La Sfinge 2 · Pizza &amp; Kebab · Forno a legna">
-<meta property="og:description" content="Il nostro menù completo. Ordina su WhatsApp 392 126 9273.">
-<meta property="og:image" content="img/hero.jpg">
-<link rel="icon" href="img/favicon.png">
-<script src="menu-data.js?v=24ac56d"></script>
-<style>
-@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
-@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Montserrat';src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
-@font-face{font-family:'Playfair';src:url(fonts/playfair-display-latin-600-italic.woff2) format('woff2');font-weight:600;font-style:italic;font-display:swap}
-:root{--nero:#101010;--oro:#D4AF37;--verde:#76B83F;--bianco:#F5F5F0;--grigio:#C9C7BE}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
-body{background:#0d0d0c;color:var(--bianco);font-family:'Montserrat',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:84px}
-.wrap{max-width:760px;margin:0 auto;padding:0 18px}
-header{text-align:center;padding:28px 0 0;background:radial-gradient(120% 60% at 50% 0%,rgba(212,175,55,.16),transparent 65%)}
-header .logo{width:min(56vw,260px);height:auto}
-header h1{font-weight:800;font-size:clamp(30px,9vw,52px);letter-spacing:.5px;margin-top:6px}
-.forno{display:inline-block;margin-top:10px;font-weight:800;font-size:15px;letter-spacing:1px;color:var(--verde);border:1.5px solid var(--oro);padding:5px 18px}
-.slogan{font-family:'Playfair';font-style:italic;font-weight:600;color:var(--oro);text-transform:uppercase;font-size:18px;margin-top:12px}
-.hero{width:100%;aspect-ratio:2.2/1;object-fit:cover;display:block;margin-top:14px}
-.info{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px;color:var(--grigio);margin:6px 0 4px}
-.info b{color:var(--bianco);font-weight:700}
-nav{position:sticky;top:0;z-index:10;background:#0d0d0c;border-bottom:1px solid rgba(212,175,55,.35)}
-nav .wrap{position:relative;display:flex;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:8px;overflow-x:auto;padding:12px 18px;scrollbar-width:none}
-nav .wrap::-webkit-scrollbar{display:none}
-nav a{flex:none;color:var(--oro);text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;border:1px solid rgba(212,175,55,.55);padding:7px 12px;border-radius:999px;white-space:nowrap}
-nav a:active,nav a.on{background:var(--oro);color:var(--nero)}
-section{padding:26px 0 6px}
-h2{font-weight:800;font-size:24px;color:var(--oro);text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:10px}
-h2::before{content:"";width:9px;height:9px;background:var(--verde);transform:rotate(45deg);flex:none}
-h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--oro),transparent)}
-.note{font-size:13px;font-style:italic;color:var(--grigio);margin:6px 0 2px}
-.photo{width:100%;height:auto;border:1.5px solid var(--oro);margin:14px 0 6px;display:block;aspect-ratio:2/1;object-fit:cover}
-.photo.sm{width:62%;max-width:300px;aspect-ratio:auto;margin:14px auto 6px}
-.item{padding:12px 0;border-bottom:1px solid rgba(212,175,55,.25)}
-.item:last-child{border-bottom:none}
-.row{display:flex;align-items:baseline;gap:8px}
-.n{font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.2px}
-.dots{flex:1;border-bottom:1.5px dotted rgba(212,175,55,.6);transform:translateY(-4px);min-width:10px}
-.p{font-weight:800;font-size:16px;color:var(--oro);white-space:nowrap}
-.d{font-size:13.5px;font-style:italic;color:var(--grigio);margin-top:3px;line-height:1.4}
-.stud{margin-top:10px;background:linear-gradient(135deg,#F6C915,#D4AF37 60%,#B08A1D);color:var(--nero);padding:20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-.stud h3{font-weight:800;font-size:26px;line-height:1}
-.stud ul{list-style:none;margin-top:8px;font-weight:700;font-size:14px;text-transform:uppercase;line-height:1.7}
-.stud .pr{flex:none;width:96px;height:96px;border-radius:50%;background:var(--nero);color:#F6C915;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:28px}
-.stud .pr small{font-size:10px;letter-spacing:2px;color:var(--bianco)}
-.contact{display:grid;gap:10px;margin-top:12px}
-.contact div{border-bottom:1px solid rgba(212,175,55,.3);padding:10px 0}
-.contact .k{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--oro);text-transform:uppercase}
-.contact .v{font-weight:700;font-size:17px;margin-top:3px}
-.contact a{color:inherit}
-.whatsapp-qr{text-align:center;border-top:1px solid rgba(212,175,55,.25);margin-top:24px;padding-top:34px;padding-bottom:42px}
-.whatsapp-qr h2{display:block;font-size:clamp(16px,4vw,20px);line-height:1.35;margin-bottom:18px}
-.whatsapp-qr h2::before,.whatsapp-qr h2::after{display:none}
-.whatsapp-qr a{display:inline-block;vertical-align:top}
-.whatsapp-qr img{display:block;background:#fff;padding:15px;border-radius:18px;image-rendering:pixelated}
-footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
-.wa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--verde);color:#0d0d0c;text-decoration:none;font-weight:800;font-size:16px;padding:14px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}
-.wa svg{width:22px;height:22px}
-.call{color:var(--oro)}
-.tacos-order{display:grid;gap:15px;margin-top:16px;padding:14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:var(--nero);accent-color:var(--verde)}
-.tacos-sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
-.tacos-size{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(212,175,55,.38);border-radius:8px;background:#0d0d0c;cursor:pointer}
-.tacos-size:has(input:checked){border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
-.tacos-size:focus-within{outline:2px solid var(--oro);outline-offset:2px}
-.tacos-size img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
-.tacos-size-body{display:grid;gap:4px;padding:8px;font-size:13px}
-.tacos-size-name{display:flex;align-items:center;gap:6px;color:var(--bianco)}
-.tacos-size-price{color:var(--oro);font-weight:800;white-space:nowrap}
-.tacos-size-meats{color:var(--grigio);font-size:11px}
-@media(max-width:540px){
-  .tacos-sizes-menu{grid-template-columns:1fr}
-  .tacos-sizes-menu .tacos-size{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center}
-}
-.tacos-order h3,.tacos-order legend{color:var(--oro);font-weight:800}
-.tacos-order fieldset{min-width:0;border:0}
-.tacos-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:5px 8px;margin-top:5px}
-.tacos-choice{display:flex;align-items:center;gap:7px;min-height:32px;font-size:13px;font-weight:600;cursor:pointer}
-.tacos-choice input{width:16px;height:16px;flex:none}
-.tacos-choice:has(input:disabled){opacity:.52}
-.tacos-sauce-status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}
-.tacos-sauce-status strong{padding:3px 8px;border-radius:999px;background:rgba(118,184,63,.12);color:#a1db74;font-size:12px;font-style:normal}
-.tacos-sauce-options{grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:7px;margin-top:8px}
-.tacos-sauce-options .tacos-choice{min-height:44px;padding:6px 9px;border:1px solid rgba(212,175,55,.38);border-radius:8px;background:#191813}
-.tacos-sauce-options .tacos-choice:has(input:checked){border-color:var(--verde);background:#26361d;color:var(--bianco)}
-.tacos-sauce-options .tacos-choice:focus-within{outline:2px solid var(--oro);outline-offset:2px}
-.tacos-error{color:#ffb5ad;font-size:13px}
-.tacos-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
-.tacos-summary output{color:var(--oro);font-weight:800}
-.tacos-summary button{min-height:44px;padding:10px 14px;border:0;border-radius:999px;background:var(--verde);color:#0d0d0c;font:inherit;font-weight:800;cursor:pointer}
-.wa[hidden],.order-dialog [hidden]{display:none}
-.order-launch{border:0;cursor:pointer;font-family:inherit}
-.order-add{flex:none;min-width:40px;min-height:36px;margin-left:2px;border:1px solid rgba(212,175,55,.6);border-radius:8px;background:transparent;color:var(--oro);font:800 21px/1 Montserrat,system-ui,sans-serif;cursor:pointer}
-.order-add:hover,.order-add:focus-visible{background:var(--oro);color:var(--nero)}
-.stud .order-add{margin-top:7px;border-color:var(--nero);color:var(--nero)}
-.stud .order-add:hover,.stud .order-add:focus-visible{background:var(--nero);color:var(--bianco)}
-.order-unknown{color:var(--grigio);font-size:11px;font-style:italic}
-.order-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.order-dialog{position:fixed;inset:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;padding:17px;border:1px solid rgba(212,175,55,.55);border-radius:14px;background:var(--nero);color:var(--bianco);overflow:auto}
-.order-dialog::backdrop{background:rgba(0,0,0,.72)}
-.order-head,.order-people,.order-end,.order-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.order-dialog h2{font-size:20px;display:block}
-.order-dialog h2::before,.order-dialog h2::after{display:none}
-.order-head{position:sticky;top:0;z-index:1;background:var(--nero);padding-bottom:4px}
-.order-dialog button,.order-people select{min-height:38px;border:1px solid rgba(212,175,55,.55);border-radius:8px;padding:5px 8px;background:#171711;color:var(--bianco);font:600 13px Montserrat,system-ui,sans-serif}
-.order-dialog button{cursor:pointer}
-.order-people{justify-content:flex-start;align-items:end;flex-wrap:wrap;margin:15px 0}
-.order-people label{display:grid;gap:4px;color:var(--grigio);font-size:13px;font-weight:700}
-.order-delivery{margin:12px 0;padding:10px 0;border-top:1px solid rgba(212,175,55,.25)}
-.order-delivery-toggle{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;font-weight:700;cursor:pointer}
-.order-delivery-toggle input{width:16px;height:16px;accent-color:var(--verde)}
-.order-delivery-fields{display:grid;gap:8px;margin-top:8px}
-.order-delivery-fields label{display:grid;gap:4px;color:var(--grigio);font-size:13px;font-weight:700}
-.order-delivery-fields input{width:100%;min-height:42px;padding:8px 10px;border:1px solid rgba(212,175,55,.55);border-radius:8px;background:#171711;color:var(--bianco);font:500 16px Montserrat,system-ui,sans-serif}
-.order-delivery-fields input::placeholder{color:var(--grigio);opacity:.75}
-.order-groups h3{margin:12px 0 4px;color:var(--oro);font-size:15px}
-.order-line{padding:9px 0;border-bottom:1px solid rgba(212,175,55,.25)}
-.order-line strong{font-size:14px}
-.order-line small,.order-group-total,.order-dialog p{color:var(--grigio);font-size:12px}
-.order-quantity{display:flex;align-items:center;gap:6px;flex:none;font-size:13px}
-.order-quantity button{min-width:33px;padding:3px}
-.order-group-total{display:block;text-align:right;padding-top:5px}
-.order-end{flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--oro)}
-.order-end output{color:var(--oro);font-weight:800}
-.order-end #order-whatsapp{padding:10px 12px;border:0;border-radius:999px;background:var(--verde);color:#0d0d0c;font-size:13px;font-weight:800}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>La Sfinge 2 | Pizza al forno a legna e kebab a Lanzo Torinese</title>
+  <meta name="description" content="La Sfinge 2 in Via Roma 7/A, Lanzo Torinese. Consulta il menù di pizza al forno a legna, kebab e tacos, con ritiro e consegna a domicilio.">
+  <meta name="theme-color" content="#101010">
+  <meta property="og:type" content="restaurant">
+  <meta property="og:title" content="La Sfinge 2 | Pizza e Kebab a Lanzo Torinese">
+  <meta property="og:description" content="Menù di La Sfinge 2, Via Roma 7/A, Lanzo Torinese. Pizza al forno a legna, kebab e tacos.">
+  <meta property="og:image" content="https://lasfinge2.github.io/img/hero.webp">
+  <meta property="og:url" content="https://lasfinge2.github.io/">
+  <link rel="canonical" href="https://lasfinge2.github.io/">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script type="module" src="assets/js/app.mjs"></script>
 </head>
-<body>
-<header>
-  <div class="wrap">
-    <img class="logo" src="img/logo.png" alt="La Sfinge 2" width="260" height="238">
-    <h1>PIZZA &amp; KEBAB</h1>
-    <div class="forno">FORNO A LEGNA</div>
-    <div class="slogan">Il gusto che conquista</div>
-  </div>
-  <img class="hero" src="img/hero.jpg" alt="Pizza dal forno a legna e kebab">
-  <div class="wrap info">
-    <span><b>Via Roma 7/A</b>, Lanzo Torinese</span>
-    <span>Tutti i giorni <b>10:30–15:00 · 17:00–24:00</b></span>
+<body id="top">
+<a class="skip" href="#menu">Vai al menù</a>
+<header itemscope itemtype="https://schema.org/Restaurant">
+  <meta itemprop="servesCuisine" content="Pizza, Kebab">
+  <meta itemprop="url" content="https://lasfinge2.github.io/">
+  <meta itemprop="image" content="https://lasfinge2.github.io/img/hero.webp">
+  <div class="wrap header-inner">
+    <img class="logo" src="img/logo.webp" alt="" width="90" height="82">
+    <div><h1 itemprop="name">La Sfinge 2</h1><p class="tag">Pizza &amp; Kebab · Forno a legna</p>
+      <p class="address" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress"><span itemprop="streetAddress">Via Roma 7/A</span>, <span itemprop="addressLocality">Lanzo Torinese</span><meta itemprop="addressCountry" content="IT"></p>
+      <p id="open-status" class="open-status" role="status"></p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="primary" data-open-cart>Ordina</button>
+      <a class="pill" itemprop="telephone" id="call" href="tel:+390123870199">Chiama</a>
+      <a class="pill" id="map" href="https://www.google.com/maps/search/?api=1&amp;query=Via+Roma+7%2FA+Lanzo+Torinese">Indicazioni</a>
+    </div>
   </div>
 </header>
-
-<nav><div class="wrap" id="nav"></div></nav>
-
-<main class="wrap" id="menu"></main>
-
-<section class="wrap whatsapp-qr" aria-labelledby="whatsapp-qr-title">
-  <h2 id="whatsapp-qr-title">Scansiona e ordina su WhatsApp</h2>
-  <a href="https://wa.me/393921269273">
-    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhAQAAAAB/n//CAAAAkElEQVR42mP4DwQNDJjkB/k57A0M3++kfm9g+BIWKw4kQ1XBJIj9/YIqUPyDaAhQzf/P74Hqv8hskW9g+FYf976B4WNsijqQfHADqObrURV3IGkctx5Iui8Cin9dUlYOVHl1QzxQ7wd3e6A50lPdQWY+tweZvyAeZKMk0OQv4fXTgeL3nMyBagR3sGNzJ5gEAAbKaazx9z96AAAAAElFTkSuQmCC" width="195" height="195" alt="QR per aprire la chat WhatsApp di La Sfinge 2">
-  </a>
+<div class="toolbar">
+  <div class="wrap">
+    <label class="sr" for="search">Cerca nel menù</label>
+    <input type="search" id="search" placeholder="Cerca piatti, categorie o ingredienti">
+    <nav id="categories" aria-label="Categorie"></nav>
+  </div>
+</div>
+<main class="wrap" id="menu" tabindex="-1" aria-busy="true">
+  <p id="availability" class="notice" role="status">Caricamento del menù…</p>
+  <p id="search-status" class="sr" role="status"></p>
+  <section id="offers" aria-labelledby="offers-title"><h2 id="offers-title">Offerte e promozioni</h2><div id="offer-list"></div></section>
+  <section id="recommended" aria-labelledby="recommended-title"><h2 id="recommended-title">I nostri consigliati</h2><div id="recommended-list" class="cards"></div></section>
+  <div id="menu-list"></div>
+  <section id="allergeni" aria-labelledby="allergeni-title"><h2 id="allergeni-title">Allergeni</h2><p>Per informazioni su allergeni e contaminazioni, chiedi al negozio prima di ordinare.</p></section>
+  <section id="contatti" aria-labelledby="contacts-title"><h2 id="contacts-title">Contatti</h2><div id="contacts"></div>
+    <div class="contact-actions"><button type="button" id="share">Condividi il menù</button><a id="direct-wa" href="https://wa.me/393921269273">WhatsApp</a></div>
+    <p id="share-status" role="status"></p>
+    <div class="qr"><h3>Scansiona e ordina su WhatsApp</h3><a id="qr-link" href="https://wa.me/393921269273"><img src="img/qr-whatsapp.png" width="160" height="160" loading="lazy" alt="Apri la chat WhatsApp di La Sfinge 2"></a></div>
+  </section>
+  <noscript><p>Per consultare il menù online, attiva JavaScript. Puoi contattare il locale al numero <a href="tel:+390123870199">0123 870199</a>.</p></noscript>
+</main>
+<footer class="wrap"><a href="#privacy" id="privacy-link">Privacy</a><a href="#top" id="top-link">Torna all’inizio</a></footer>
+<section class="wrap privacy" id="privacy" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy</h2>
+  <p>Il browser conserva il carrello su questo dispositivo. Nome, indirizzo, citofono e note restano nei campi della pagina fino all’apertura di WhatsApp. WhatsApp è un servizio esterno e il riepilogo è pronto per essere inviato dalla chat.</p>
+  <p>Per informazioni sul trattamento dei dati contatta il negozio. <span id="privacy-contact"></span></p>
 </section>
-
-<footer class="wrap">
-  <img src="img/logo.png" alt="" width="70" style="opacity:.9"><br>
-  LA SFINGE 2 · Pizza &amp; Kebab · Via Roma 7/A, Lanzo Torinese<br>
-  Tel. <a class="call" href="tel:+390123870199">0123 870199</a> · WhatsApp <a class="call" href="https://wa.me/393921269273">392 126 9273</a>
-</footer>
-
-<a class="wa" href="https://wa.me/393921269273" aria-label="Ordina su WhatsApp">
-  <svg viewBox="0 0 24 24" fill="#0d0d0c"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
-  Ordina su WhatsApp
-</a>
-
-<button type="button" class="wa order-launch" id="order-launch" aria-haspopup="dialog" hidden>Il tuo ordine</button>
-<p id="order-status" class="order-sr" role="status"></p>
-<dialog class="order-dialog" id="order-dialog" aria-labelledby="order-title">
-  <div class="order-head">
-    <h2 id="order-title">Il tuo ordine</h2>
-    <button type="button" id="order-close" aria-label="Chiudi l’ordine">✕</button>
-  </div>
-  <div class="order-people">
-    <label>Stai aggiungendo per <select id="order-person"></select></label>
-    <button type="button" id="order-new-person">Aggiungi persona</button>
-  </div>
-  <div class="order-groups" id="order-groups"></div>
-  <form class="order-delivery" id="order-delivery">
-    <label class="order-delivery-toggle"><input type="checkbox" id="order-needs-delivery" aria-controls="order-address-fields"> Consegna a domicilio</label>
-    <div class="order-delivery-fields" id="order-address-fields" hidden>
-      <label>Indirizzo di consegna
-        <input type="text" id="order-address" autocomplete="street-address" maxlength="180" placeholder="Via, numero civico e comune">
-      </label>
-      <label>Nome sul citofono (facoltativo)
-        <input type="text" id="order-intercom" maxlength="80">
-      </label>
+<button type="button" class="floating primary" data-open-cart id="cart-launch" aria-haspopup="dialog">Il tuo ordine · 0</button>
+<p id="announcement" class="sr" role="status"></p>
+<dialog id="product-dialog" aria-labelledby="product-title"><div class="dialog-head"><h2 id="product-title"></h2><button type="button" data-close aria-label="Chiudi personalizzazione">✕</button></div><form id="product-form"></form></dialog>
+<dialog id="cart" aria-labelledby="cart-title">
+  <div class="dialog-head"><h2 id="cart-title">Il tuo ordine</h2><button type="button" data-close aria-label="Chiudi ordine">✕</button></div>
+  <div class="people"><label>Stai aggiungendo per <select id="person-select"></select></label><button type="button" id="add-person">Aggiungi persona</button></div>
+  <div class="people"><label>Nome della persona <input type="text" id="person-name" maxlength="50"></label><button type="button" id="remove-person">Elimina persona</button></div>
+  <div id="cart-lines"></div><div id="complement"></div>
+  <form id="checkout">
+    <fieldset><legend>Come vuoi ricevere l’ordine?</legend>
+      <label class="check"><input type="radio" name="fulfilment" value="pickup" checked> Ritiro in negozio</label>
+      <label class="check"><input type="radio" name="fulfilment" value="delivery"> Consegna a domicilio</label>
+    </fieldset>
+    <div class="fields">
+      <label>Nome del cliente <input name="name" maxlength="80" autocomplete="name" required></label>
+      <label>Orario desiderato <input name="time" type="time"></label>
     </div>
+    <div id="delivery-fields" class="fields" hidden>
+      <label>Indirizzo <input name="address" maxlength="130" autocomplete="address-line1"></label>
+      <label>Numero civico <input name="number" maxlength="15"></label>
+      <label>Comune <input name="city" maxlength="80" autocomplete="address-level2"></label>
+      <label>Nome sul citofono <input name="intercom" maxlength="80"></label>
+      <label>Zona di consegna <select name="zone"></select></label>
+      <p id="zone-notice" class="notice" hidden>Per questa zona il negozio deve confermare la consegna e il costo.</p>
+    </div>
+    <label>Note per l’ordine <textarea name="notes" rows="2" maxlength="180"></textarea></label>
+    <dl id="totals" aria-live="polite"></dl>
+    <p class="confirmation">L'ordine sarà confermato soltanto dopo la risposta del negozio. Prezzi, disponibilità e orari sono soggetti a conferma.</p>
+    <p id="checkout-status" class="notice" role="status" hidden></p>
+    <div class="checkout-actions"><button type="button" id="clear-cart">Svuota carrello</button><button type="submit" class="primary" id="checkout-button">Apri su WhatsApp</button></div>
   </form>
-  <div class="order-end">
-    <output id="order-total" aria-live="polite"></output>
-    <button type="submit" form="order-delivery" id="order-whatsapp" hidden>Apri su WhatsApp</button>
-  </div>
-  <p id="order-unpriced" hidden>Chiedi su WhatsApp i prezzi dei prodotti indicati come da confermare.</p>
 </dialog>
-
-<script>
-(function(){
-  var M=window.MENU,I=M.info;
-  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-  function items(a){return a.map(function(it){return '<div class="item"><div class="row"><span class="n">'+esc(it.n)+'</span>'+(it.p?'<span class="dots"></span><span class="p">'+esc(it.p)+' €</span>':'')+'</div>'+(it.d?'<div class="d">'+esc(it.d)+'</div>':'')+'</div>'}).join('')}
-  var S=[
-    ['pizze','Le nostre pizze',M.pizze1,'img/margherita.jpg?v=2b338c1'],
-    ['speciali','Pizze speciali',M.pizze2,'img/pizze1.jpg?v=2b338c1',null,1],
-    ['maxi','Pizze maxi',M.pizzeMaxi],
-    ['calzoni','Calzoni',M.calzoni,'img/calzone.jpg?v=2b338c1'],
-    ['farinate','Farinate',M.farinate,'img/farinata.jpg?v=2b338c1',null,1],
-    ['kebab','Kebab',M.kebab,'img/kebab.jpg?v=2b338c1','Panino o arrotolato, a tua scelta'],
-    ['panini','Panini e arrotolati',M.panini],
-    ['tacos','Tacos',null,'img/tacos.jpg'],
-    ['menu-tacos','Menù Tacos',null,null,'Con patatine fritte e bibita'],
-    ['burger','Burger e hot dog',M.burger],
-    ['piatti','Piatti completi',M.piatti,null,'Tutti con bibita a scelta'],
-    ['combo','Menù combo',M.combo,'img/combo.jpg?v=2b338c1','Con patatine fritte, salse e bibita a scelta'],
-    ['menupizza','Menù pizza',M.pizzaMenu,null,'Con bibita a scelta'],
-    ['studenti','Menù studenti'],
-    ['snack','Snack e fritti',M.snack,'img/patatine.jpg',null,1],
-    ['dolci','Dolci',M.dolci],
-    ['bevande','Bevande',M.bevande],
-    ['contatti','Contatti']
-  ];
-  var nav='<a href="'+I.whatsappLink+'">WhatsApp</a>',html='';
-  S.forEach(function(s){
-    nav+='<a href="#'+s[0]+'">'+esc(s[1])+'</a>';
-    html+='<section id="'+s[0]+'"><h2>'+esc(s[1])+'</h2>';
-    if(s[4])html+='<div class="note">'+esc(s[4])+'</div>';
-    if(s[3])html+='<img class="photo'+(s[5]?' sm':'')+'" width="900" height="450" src="'+s[3]+'" alt="'+esc(s[1])+'">';
-    if(s[2])html+=items(s[2]);
-    if(s[0]==='studenti')html+='<div class="stud"><div><h3>MENÙ STUDENTI</h3><ul>'+M.studenti.voci.map(function(v){return '<li>◆ '+esc(v)+'</li>'}).join('')+'</ul></div><div class="pr"><small>SOLO</small>'+esc(M.studenti.prezzo)+'<small>EURO</small></div></div>';
-    if(s[0]==='contatti')html+='<div class="contact">'
-      +'<div><div class="k">Ordinazioni su WhatsApp</div><div class="v"><a href="'+I.whatsappLink+'">'+esc(I.whatsapp)+'</a></div></div>'
-      +'<div><div class="k">Telefono</div><div class="v"><a href="tel:+390123870199">'+esc(I.telefono)+'</a></div></div>'
-      +'<div><div class="k">Orari</div><div class="v">'+esc(I.apertura)+'<br>'+I.orari.map(esc).join(' · ')+'</div></div>'
-      +'<div><div class="k">Consegna a domicilio</div><div class="v">A Lanzo '+esc(I.consegnaLanzo)+' € · Fuori Lanzo '+esc(I.consegnaFuori)+' €</div></div>'
-      +'<div><div class="k">Dove siamo</div><div class="v"><a href="https://www.google.com/maps/search/?api=1&query=Via+Roma+7%2FA+Lanzo+Torinese">'+esc(I.indirizzo)+', '+esc(I.citta)+'</a></div></div></div>';
-    html+='</section>';
-  });
-  document.getElementById('nav').innerHTML=nav;
-  document.getElementById('menu').innerHTML=html;
-
-})();
-</script>
-<script src="order.js?v=consegna-1"></script>
-<script src="tacos-order.js?v=carrello-1"></script>
 </body>
 </html>
