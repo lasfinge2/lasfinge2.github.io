@@ -1,0 +1,39 @@
+{
+  "name": "LA SFINGE 2",
+  "activity": "Pizza & Kebab",
+  "tagline": "Il gusto che conquista.",
+  "oven": "Forno a legna",
+  "address": "Via Roma 7/A",
+  "city": "Lanzo Torinese",
+  "whatsapp": "393921269273",
+  "whatsappDisplay": "392 126 9273",
+  "phone": "+390123870199",
+  "phoneDisplay": "0123 870199",
+  "maps": "https://www.google.com/maps/search/?api=1&query=Via+Roma+7%2FA+Lanzo+Torinese",
+  "canonical": "https://lasfinge2.github.io/",
+  "recommended": [
+    "pizze-margherita",
+    "kebab-kebab",
+    "menu-studenti"
+  ],
+  "delivery": [
+    {
+      "id": "lanzo",
+      "label": "Lanzo Torinese",
+      "cents": 200,
+      "confirmed": true,
+      "city": "Lanzo Torinese"
+    },
+    {
+      "id": "fuori",
+      "label": "Fuori Lanzo",
+      "cents": 300,
+      "confirmed": false
+    }
+  ],
+  "preorders": false,
+  "loyalty": null,
+  "googleReviews": null,
+  "social": [],
+  "privacyContact": null
+}

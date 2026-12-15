@@ -1,0 +1,51 @@
+import {cp,mkdir,readFile,readdir,writeFile,stat} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import path from 'node:path';
+import {imagePath,validate} from '../assets/js/core.mjs';
+
+const root=new URL('../',import.meta.url);
+const out=new URL('../dist/',import.meta.url);
+const json=async name=>JSON.parse(await readFile(new URL('data/'+name+'.json',root),'utf8'));
+const data=validate({menu:await json('menu'),offers:await json('offers'),settings:await json('settings'),hours:await json('opening-hours')});
+const catalogImages=[...data.menu.categories,...data.menu.products,...data.offers].map(v=>v.image).filter(Boolean);
+const images=[...new Set(['img/logo.webp','img/hero.webp','img/favicon.png','img/icon-192.png','img/icon-512.png','img/qr-whatsapp.png',...catalogImages])];
+if(!images.every(imagePath))throw new Error('Percorso immagine non valido');
+const fonts=['montserrat-latin-400-normal.woff2','montserrat-latin-700-normal.woff2','montserrat-latin-800-normal.woff2'].map(n=>'fonts/'+n);
+const files=['index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
+  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs',
+  'data/menu.json','data/settings.json','data/opening-hours.json','data/offers.json',...images,...fonts];
+try{await stat(out);throw new Error('La cartella dist esiste già. Rimuovi la copia generata prima di una nuova build.');}
+catch(error){if(error.code!=='ENOENT')throw error;}
+const revision=createHash('sha256');
+for(const file of files)revision.update(await readFile(new URL(file,root)));
+const stamp=revision.digest('hex').slice(0,14);
+const escape=s=>s.replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[v]);
+const canonical=new URL(data.settings.canonical);
+const image=new URL('img/hero.webp',canonical).href;
+await mkdir(out);
+for(const file of files){
+  const destination=new URL(file,out);
+  await mkdir(new URL('./',destination),{recursive:true});
+  if(file==='sw.js'){
+    const source=await readFile(new URL(file,root),'utf8');
+    await writeFile(destination,source.replace('lasfinge2-v2-branch-1','lasfinge2-v2-'+stamp));
+  }else if(file==='index.html'||file==='robots.txt'||file==='sitemap.xml'){
+    const source=await readFile(new URL(file,root),'utf8');
+    const original='https://lasfinge2.github.io/';
+    const tail=file==='index.html'?source.replace(original+'img/hero.webp',escape(image)):source;
+    await writeFile(destination,tail.replaceAll(original,escape(canonical.href)));
+  }else await cp(new URL(file,root),destination);
+}
+async function tree(dir,prefix=''){
+  const paths=await readdir(dir,{withFileTypes:true});
+  return (await Promise.all(paths.map(f=>f.isDirectory()?tree(new URL(f.name+'/',dir),prefix+f.name+'/'):[prefix+f.name]))).flat();
+}
+const built=await tree(out);
+if(built.length!==files.length||built.some(f=>!files.includes(f)))throw new Error('Artefatto non conforme alla lista dei file pubblici');
+const html=await readFile(new URL('index.html',out),'utf8');
+for(const match of html.matchAll(/\b(?:src|href)="([^"]+)"/g)){
+  const value=match[1];
+  if(value.startsWith('#')||/^(https:|tel:)/.test(value))continue;
+  if(!built.includes(path.posix.normalize(value)))throw new Error('Link locale mancante: '+value);
+}
+console.log('Artefatto statico',stamp,'·',built.length,'file');

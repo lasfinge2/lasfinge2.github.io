@@ -1,0 +1,10 @@
+dist/
+node_modules/
+coverage/
+.env
+.env.*
+*.pem
+*.key
+admin-local/
+backup*.json
+.DS_Store
