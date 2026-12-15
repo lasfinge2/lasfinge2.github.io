@@ -68,6 +68,23 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 .wa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--verde);color:#0d0d0c;text-decoration:none;font-weight:800;font-size:16px;padding:14px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}
 .wa svg{width:22px;height:22px}
 .call{color:var(--oro)}
+.tacos-prices{width:100%;margin-top:14px;border-collapse:collapse;font-size:14px;text-align:right}
+.tacos-prices th,.tacos-prices td{padding:9px 5px;border-bottom:1px solid rgba(212,175,55,.25)}
+.tacos-prices th:first-child{text-align:left}
+.tacos-prices td{color:var(--oro);font-weight:800;white-space:nowrap}
+.tacos-order{display:grid;gap:15px;margin-top:16px;padding:14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:var(--nero);accent-color:var(--verde)}
+.tacos-order h3,.tacos-order legend{color:var(--oro);font-weight:800}
+.tacos-order fieldset{min-width:0;border:0}
+.tacos-format{display:grid;gap:4px;font-size:14px;font-weight:700}
+.tacos-order select{width:100%;padding:9px 10px;border:1px solid rgba(212,175,55,.55);border-radius:6px;background:#0d0d0c;color:var(--bianco);font:inherit}
+.tacos-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:5px 8px;margin-top:5px}
+.tacos-choice{display:flex;align-items:center;gap:7px;min-height:32px;font-size:13px;font-weight:600;cursor:pointer}
+.tacos-choice input{width:16px;height:16px;flex:none}
+.tacos-choice:has(input:disabled){opacity:.52}
+.tacos-error{color:#ffb5ad;font-size:13px}
+.tacos-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
+.tacos-summary output{color:var(--oro);font-weight:800}
+.tacos-summary button{min-height:44px;padding:10px 14px;border:0;border-radius:999px;background:var(--verde);color:#0d0d0c;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -120,7 +137,7 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
     ['farinate','Farinate',M.farinate,'img/farinata.jpg?v=2b338c1',null,1],
     ['kebab','Kebab',M.kebab,'img/kebab.jpg?v=2b338c1','Panino o arrotolato, a tua scelta'],
     ['panini','Panini e arrotolati',M.panini],
-    ['tacos','Tacos',M.tacos,'img/tacos.jpg'],
+    ['tacos','Tacos',null,'img/tacos.jpg'],
     ['burger','Burger e hot dog',M.burger],
     ['piatti','Piatti completi',M.piatti,null,'Tutti con bibita a scelta'],
     ['combo','Menù combo',M.combo,'img/combo.jpg?v=2b338c1','Con patatine fritte, salse e bibita a scelta'],
@@ -152,5 +169,6 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 
 })();
 </script>
+<script src="tacos-order.js"></script>
 </body>
 </html>

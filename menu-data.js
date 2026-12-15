@@ -132,10 +132,16 @@ window.MENU = {
     { n: "Cotoletta", d: "cotoletta di pollo*, insalata, pomodoro fresco, cipolla, salse a scelta", p: "5,00" }
   ],
 
-  tacos: [
-    { n: "Tacos kebab", d: "kebab*, patatine fritte*, formaggio, salse a scelta", p: "6,00" },
-    { n: "Tacos pollo", d: "cotoletta di pollo*, patatine fritte*, formaggio, salse a scelta", p: "6,00" }
-  ],
+  tacos: {
+    sizes: [
+      { label: "M", meats: 1, taco: 6, menu: 8 },
+      { label: "L", meats: 2, taco: 7, menu: 9 },
+      { label: "XL", meats: 3, taco: 8, menu: 10 }
+    ],
+    meats: ["Kebab", "Cordon bleu", "Burger", "Prosciutto", "Wurstel", "Salsiccia"],
+    sauces: ["Pepper", "Curry", "Barbecue", "Maionese", "Ketchup", "Algerina", "Yogurt", "Brasile", "Biggy", "Piccante", "Samurai", "Andalusa"],
+    cheddarPrice: 1
+  },
 
   burger: [
     { n: "Burger", d: "carne tritata, insalata, pomodoro fresco, cipolla, formaggio, salse a scelta", p: "5,00" },
