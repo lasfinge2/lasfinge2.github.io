@@ -1,0 +1,47 @@
+name: Browser e Lighthouse
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.0'
+      - run: npm ci --prefix tools/audit --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Test del sito locale
+        env:
+          SFINGE_CHROME: /usr/bin/google-chrome
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > /tmp/sfinge-preview.log 2>&1 &
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          npm run browser --prefix tools/audit
+      - name: Misura Lighthouse da mobile
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory dist > /tmp/sfinge-lighthouse.log 2>&1 &
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS http://127.0.0.1:8766/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          tools/audit/node_modules/.bin/lighthouse http://127.0.0.1:8766/ --chrome-flags="--headless=new --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=lighthouse.json --quiet
+          node -e 'const r=require("./lighthouse.json"); console.log(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score===null?null:Math.round(v.score*100)])))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lighthouse-mobile
+          path: lighthouse.json
+          if-no-files-found: warn
+          retention-days: 7
