@@ -113,17 +113,17 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   function items(a){return a.map(function(it){return '<div class="item"><div class="row"><span class="n">'+esc(it.n)+'</span>'+(it.p?'<span class="dots"></span><span class="p">'+esc(it.p)+' €</span>':'')+'</div>'+(it.d?'<div class="d">'+esc(it.d)+'</div>':'')+'</div>'}).join('')}
   var S=[
-    ['pizze','Le nostre pizze',M.pizze1,'img/margherita.jpg'],
-    ['speciali','Pizze speciali',M.pizze2,'img/pizze1.jpg',null,1],
+    ['pizze','Le nostre pizze',M.pizze1,'img/margherita.jpg?v=2b338c1'],
+    ['speciali','Pizze speciali',M.pizze2,'img/pizze1.jpg?v=2b338c1',null,1],
     ['maxi','Pizze maxi',M.pizzeMaxi],
-    ['calzoni','Calzoni',M.calzoni,'img/calzone.jpg'],
-    ['farinate','Farinate',M.farinate,'img/farinata.jpg',null,1],
-    ['kebab','Kebab',M.kebab,'img/kebab.jpg','Panino o arrotolato, a tua scelta'],
+    ['calzoni','Calzoni',M.calzoni,'img/calzone.jpg?v=2b338c1'],
+    ['farinate','Farinate',M.farinate,'img/farinata.jpg?v=2b338c1',null,1],
+    ['kebab','Kebab',M.kebab,'img/kebab.jpg?v=2b338c1','Panino o arrotolato, a tua scelta'],
     ['panini','Panini e arrotolati',M.panini],
     ['tacos','Tacos',M.tacos,'img/tacos.jpg'],
     ['burger','Burger e hot dog',M.burger],
     ['piatti','Piatti completi',M.piatti,null,'Tutti con bibita a scelta'],
-    ['combo','Menù combo',M.combo,'img/combo.jpg','Con patatine fritte, salse e bibita a scelta'],
+    ['combo','Menù combo',M.combo,'img/combo.jpg?v=2b338c1','Con patatine fritte, salse e bibita a scelta'],
     ['menupizza','Menù pizza',M.pizzaMenu,null,'Con bibita a scelta'],
     ['studenti','Menù studenti'],
     ['snack','Snack e fritti',M.snack,'img/patatine.jpg',null,1],
