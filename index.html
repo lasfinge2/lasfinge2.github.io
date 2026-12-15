@@ -59,6 +59,11 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--or
 .contact .k{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--oro);text-transform:uppercase}
 .contact .v{font-weight:700;font-size:17px;margin-top:3px}
 .contact a{color:inherit}
+.whatsapp-qr{text-align:center;border-top:1px solid rgba(212,175,55,.25);margin-top:24px;padding-top:34px;padding-bottom:42px}
+.whatsapp-qr h2{display:block;font-size:clamp(16px,4vw,20px);line-height:1.35;margin-bottom:18px}
+.whatsapp-qr h2::before,.whatsapp-qr h2::after{display:none}
+.whatsapp-qr a{display:inline-block;vertical-align:top}
+.whatsapp-qr img{display:block;background:#fff;padding:15px;border-radius:18px;image-rendering:pixelated}
 footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 .wa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--verde);color:#0d0d0c;text-decoration:none;font-weight:800;font-size:16px;padding:14px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}
 .wa svg{width:22px;height:22px}
@@ -83,6 +88,13 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
 <nav><div class="wrap" id="nav"></div></nav>
 
 <main class="wrap" id="menu"></main>
+
+<section class="wrap whatsapp-qr" aria-labelledby="whatsapp-qr-title">
+  <h2 id="whatsapp-qr-title">Scansiona e ordina su WhatsApp</h2>
+  <a href="https://wa.me/393921269273">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhAQAAAAB/n//CAAAAkElEQVR42mP4DwQNDJjkB/k57A0M3++kfm9g+BIWKw4kQ1XBJIj9/YIqUPyDaAhQzf/P74Hqv8hskW9g+FYf976B4WNsijqQfHADqObrURV3IGkctx5Iui8Cin9dUlYOVHl1QzxQ7wd3e6A50lPdQWY+tweZvyAeZKMk0OQv4fXTgeL3nMyBagR3sGNzJ5gEAAbKaazx9z96AAAAAElFTkSuQmCC" width="195" height="195" alt="QR per aprire la chat WhatsApp di La Sfinge 2">
+  </a>
+</section>
 
 <footer class="wrap">
   <img src="img/logo.png" alt="" width="70" style="opacity:.9"><br>
@@ -128,7 +140,7 @@ footer{text-align:center;color:var(--grigio);font-size:12px;padding:26px 0 30px}
     if(s[2])html+=items(s[2]);
     if(s[0]==='studenti')html+='<div class="stud"><div><h3>MENÙ STUDENTI</h3><ul>'+M.studenti.voci.map(function(v){return '<li>◆ '+esc(v)+'</li>'}).join('')+'</ul></div><div class="pr"><small>SOLO</small>'+esc(M.studenti.prezzo)+'<small>EURO</small></div></div>';
     if(s[0]==='contatti')html+='<div class="contact">'
-      +'<div><div class="k">Ordinazioni su WhatsApp</div><div class="v"><a href="'+I.whatsappLink+'">'+esc(I.whatsapp)+'<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhAQAAAAB/n//CAAAAkElEQVR42mP4DwQNDJjkB/k57A0M3++kfm9g+BIWKw4kQ1XBJIj9/YIqUPyDaAhQzf/P74Hqv8hskW9g+FYf976B4WNsijqQfHADqObrURV3IGkctx5Iui8Cin9dUlYOVHl1QzxQ7wd3e6A50lPdQWY+tweZvyAeZKMk0OQv4fXTgeL3nMyBagR3sGNzJ5gEAAbKaazx9z96AAAAAElFTkSuQmCC" width="165" height="165" alt="Scansiona il QR per ordinare su WhatsApp" style="display:block;margin-top:12px;image-rendering:pixelated"></a></div></div>'
+      +'<div><div class="k">Ordinazioni su WhatsApp</div><div class="v"><a href="'+I.whatsappLink+'">'+esc(I.whatsapp)+'</a></div></div>'
       +'<div><div class="k">Telefono</div><div class="v"><a href="tel:+390123870199">'+esc(I.telefono)+'</a></div></div>'
       +'<div><div class="k">Orari</div><div class="v">'+esc(I.apertura)+'<br>'+I.orari.map(esc).join(' · ')+'</div></div>'
       +'<div><div class="k">Consegna a domicilio</div><div class="v">A Lanzo '+esc(I.consegnaLanzo)+' € · Fuori Lanzo '+esc(I.consegnaFuori)+' €</div></div>'
