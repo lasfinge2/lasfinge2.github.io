@@ -1,10 +1,18 @@
 import {cp,mkdir,readFile,readdir,writeFile,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {build} from 'esbuild';
+import {backendConfig} from '../assets/js/backend.mjs';
 import {imagePath,validate} from '../assets/js/core.mjs';
 
 const root=new URL('../',import.meta.url);
 const out=new URL('../dist/',import.meta.url);
+const config=backendConfig({
+  apiUrl:process.env.SFINGE_SUPABASE_URL||undefined,
+  publishableKey:process.env.SFINGE_SUPABASE_PUBLISHABLE_KEY||undefined
+});
+const configText=JSON.stringify(config??{apiUrl:null,publishableKey:null});
 const json=async name=>JSON.parse(await readFile(new URL('data/'+name+'.json',root),'utf8'));
 const data=validate({menu:await json('menu'),offers:await json('offers'),settings:await json('settings'),hours:await json('opening-hours')});
 const catalogImages=[...data.menu.categories,...data.menu.products,...data.offers].map(v=>v.image).filter(Boolean);
@@ -15,12 +23,14 @@ const variants=(await readdir(new URL('img/',root)))
   .map(name=>'img/'+name);
 const fonts=['montserrat-latin-400-normal.woff2','montserrat-latin-700-normal.woff2','montserrat-latin-800-normal.woff2'].map(n=>'fonts/'+n);
 const files=['index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
-  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs',
+  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs','assets/js/backend.mjs',
+  'admin/index.html','admin/admin.css','admin/admin.mjs','admin/auth.mjs',
   'data/menu.json','data/settings.json','data/opening-hours.json','data/offers.json',...images,...variants,...fonts];
 try{await stat(out);throw new Error('La cartella dist esiste già. Rimuovi la copia generata prima di una nuova build.');}
 catch(error){if(error.code!=='ENOENT')throw error;}
 const revision=createHash('sha256');
 for(const file of files)revision.update(await readFile(new URL(file,root)));
+revision.update(configText);
 const stamp=revision.digest('hex').slice(0,14);
 const escape=s=>s.replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[v]);
 const canonical=new URL(data.settings.canonical);
@@ -32,23 +42,33 @@ for(const file of files){
   if(file==='sw.js'){
     const source=await readFile(new URL(file,root),'utf8');
     await writeFile(destination,source.replace('lasfinge2-v2-branch-1','lasfinge2-v2-'+stamp));
-  }else if(file==='index.html'||file==='robots.txt'||file==='sitemap.xml'){
+  }else if(['index.html','admin/index.html','robots.txt','sitemap.xml'].includes(file)){
     const source=await readFile(new URL(file,root),'utf8');
     const original='https://lasfinge2.github.io/';
     const content=source.replace(/https:\/\/lasfinge2\.github\.io\/(?:img\/hero\.webp)?/g,match=>escape(match===original?canonical.href:image));
-    await writeFile(destination,content);
+    const rendered=config&&file.endsWith('.html')?content.replace("connect-src 'self';","connect-src 'self' "+config.apiUrl+";"):content;
+    await writeFile(destination,rendered);
   }else await cp(new URL(file,root),destination);
 }
+await writeFile(new URL('backend-config.json',out),configText+'\n');
+await build({
+  stdin:{contents:"export {createClient} from '@supabase/supabase-js';",resolveDir:fileURLToPath(root)},
+  outfile:fileURLToPath(new URL('admin/vendor.mjs',out)),
+  bundle:true,platform:'browser',format:'esm',target:'es2022',minify:true,legalComments:'inline'
+});
+files.push('backend-config.json','admin/vendor.mjs');
 async function tree(dir,prefix=''){
   const paths=await readdir(dir,{withFileTypes:true});
   return (await Promise.all(paths.map(f=>f.isDirectory()?tree(new URL(f.name+'/',dir),prefix+f.name+'/'):[prefix+f.name]))).flat();
 }
 const built=await tree(out);
 if(built.length!==files.length||built.some(f=>!files.includes(f)))throw new Error('Artefatto non conforme alla lista dei file pubblici');
-const html=await readFile(new URL('index.html',out),'utf8');
-for(const match of html.matchAll(/\b(?:src|href)="([^"]+)"/g)){
-  const value=match[1];
-  if(value.startsWith('#')||/^(https:|tel:)/.test(value))continue;
-  if(!built.includes(path.posix.normalize(value)))throw new Error('Link locale mancante: '+value);
+for(const entry of ['index.html','admin/index.html']){
+  const html=await readFile(new URL(entry,out),'utf8');
+  for(const match of html.matchAll(/\b(?:src|href)="([^"]+)"/g)){
+    const value=match[1];
+    if(value.startsWith('#')||/^(https:|tel:)/.test(value))continue;
+    if(!built.includes(path.posix.join(path.posix.dirname(entry),value)))throw new Error('Link locale mancante: '+value);
+  }
 }
 console.log('Artefatto statico',stamp,'·',built.length,'file');

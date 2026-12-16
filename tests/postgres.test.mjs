@@ -1,0 +1,112 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+import {validate} from '../assets/js/core.mjs';
+
+const read=async n=>JSON.parse(await readFile(new URL('../data/'+n+'.json',import.meta.url),'utf8'));
+const original={menu:await read('menu'),settings:await read('settings'),hours:await read('opening-hours'),offers:await read('offers')};
+const admin='00000000-0000-4000-8000-000000000001';
+const client='00000000-0000-4000-8000-000000000002';
+const second='00000000-0000-4000-8000-000000000003';
+const fixture=()=>({...structuredClone(original),offers:[{
+  id:'test-tacos',name:'Offerta di prova',description:'Dati di test',type:'percent',value:10,priority:1,
+  active:true,products:['tacos-m'],bundle:[],stackWith:[]
+},{
+  id:'futura',name:'Riservata fino alla data prevista',description:'Dati di test',type:'fixed',value:400,priority:1,
+  start:'2099-12-01T10:00',active:true,products:['tacos-m'],bundle:[],stackWith:[]
+},{
+  id:'archiviata',name:'Offerta archiviata',description:'Dati di test',type:'fixed',value:400,priority:1,
+  archived:true,active:false,products:['tacos-m'],bundle:[],stackWith:[]
+}]});
+
+test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica e audit',async()=>{
+  const db=new PGlite();
+  try{
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create schema auth;
+      create table auth.users(id uuid primary key);
+      create function auth.jwt() returns jsonb language sql stable as $$
+        select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb
+      $$;
+      create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
+      insert into auth.users values('${admin}'),('${client}'),('${second}');
+    `);
+    for(const file of ['20261215234500_catalog.sql','20261215234600_seed_initial_catalog.sql']){
+      await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+    }
+    await db.query("insert into catalog.admin_profiles(user_id,role) values ($1,'owner'),($2,'editor')",[admin,second]);
+    const one=async(sql,params=[]) => (await db.query(sql,params)).rows[0].value;
+    async function role(name,sub,aal='aal2',exp=4102444800){
+      await db.exec('reset role');
+      await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify(sub?{sub,aal,exp}:{})]);
+      await db.exec('set role '+name);
+    }
+    const show=()=>one('select public.get_public_catalog() as value');
+    const get=()=>one('select public.admin_get_catalog() as value');
+    const save=(value,head,draft,publish)=>one('select public.admin_save_catalog($1,$2,$3,$4) as value',[JSON.stringify(value),head,draft,publish]);
+    await role('anon');
+    const live=await show();
+    validate(live);
+    assert.equal(live.menu.products.length,original.menu.products.length);
+    assert.deepEqual(live.menu.products.map(p=>[p.id,p.name,p.description,p.priceCents]),original.menu.products.map(p=>[p.id,p.name,p.description,p.priceCents]));
+    assert.deepEqual(live.hours,original.hours);
+    await assert.rejects(save(fixture(),live.revision,null,true),e=>e.code==='42501');
+    await assert.rejects(db.exec("update catalog.products set price_cents=0"),e=>e.code==='42501');
+    await assert.rejects(db.exec("select * from catalog.admin_profiles"),e=>e.code==='42501');
+    await assert.rejects(one('select public.admin_history() as value'),e=>e.code==='42501');
+
+    await role('authenticated',client);
+    assert.equal(await one('select public.admin_can_enroll() as value'),false);
+    await assert.rejects(save(fixture(),live.revision,null,true),e=>e.code==='42501');
+    await assert.rejects(db.exec("insert into catalog.admin_profiles values ('"+client+"','owner')"),e=>e.code==='42501');
+
+    await role('authenticated',admin,'aal1');
+    assert.equal(await one('select public.admin_can_enroll() as value'),true);
+    await assert.rejects(get(),e=>e.code==='42501');
+    await role('authenticated',admin,'aal2',1);
+    await assert.rejects(save(fixture(),live.revision,null,true),e=>e.code==='42501');
+
+    await role('authenticated',admin);
+    const invalid=fixture();invalid.menu.products[0].priceCents=-1;
+    await assert.rejects(save(invalid,live.revision,null,true),e=>e.code==='22023');
+    invalid.menu.products[0].priceCents=400;invalid.offers[0].products=['missing-product'];
+    await assert.rejects(save(invalid,live.revision,null,true),e=>e.code==='23503');
+    const edited=fixture();
+    edited.settings.internalNote='private fixture';
+    edited.settings.delivery[0].secret='private nested fixture';
+    edited.menu.products[0].priceCents=401;
+    edited.settings.delivery[0].cents=325;
+    const draft=await save(edited,live.revision,null,false);
+    assert.ok(draft.draft);
+    assert.equal(draft.data.offers.length,3);
+    await role('authenticated',second);
+    assert.equal((await get()).draft,null);
+    await role('anon');
+    const whileDraft=await show();
+    assert.equal(whileDraft.offers.length,0);
+    assert.equal(whileDraft.settings.delivery[0].cents,original.settings.delivery[0].cents);
+    await role('authenticated',admin);
+    await assert.rejects(save(edited,live.revision,null,true),e=>e.code==='40001');
+    const published=await save(edited,live.revision,draft.draft,true);
+    assert.notEqual(published.published,live.revision);
+    assert.equal(published.draft,null);
+    await assert.rejects(save(edited,live.revision,null,true),e=>e.code==='40001');
+    const previous=await one('select public.admin_history_snapshot($1) as value',[live.revision]);
+    assert.equal(previous.menu.products[0].priceCents,original.menu.products[0].priceCents);
+    const audit=await one('select public.admin_history() as value');
+    assert.ok(audit.some(entry=>entry.action==='publish'&&entry.actor===admin));
+    await assert.rejects(db.exec('delete from catalog.audit_log'),e=>e.code==='42501');
+
+    await role('anon');
+    const updated=await show();
+    validate(updated);
+    assert.deepEqual(updated.offers.map(o=>o.id),['test-tacos']);
+    assert.equal(updated.menu.products[0].priceCents,401);
+    assert.equal(updated.settings.delivery[0].cents,325);
+    assert.equal(updated.settings.internalNote,undefined);
+    assert.equal(updated.settings.delivery[0].secret,undefined);
+  }finally{await db.close();}
+});

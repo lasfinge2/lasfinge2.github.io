@@ -2,15 +2,21 @@ import {activeOffers,configurations,money,opening,rome,validate} from './core.mj
 import {byId,el,notice,picture} from './dom.mjs';
 import {createCart} from './cart.mjs';
 
-const documents={menu:'menu',settings:'settings',hours:'opening-hours',offers:'offers'};
+import {publicCatalog} from './backend.mjs';
+
+const documents={menu:'menu',settings:'settings',hours:'opening-hours'};
 async function fetchCatalog(){
+  try{
+    if(navigator.onLine)return await publicCatalog();
+  }catch{
+    // The emergency catalog is available even if Supabase cannot be reached.
+  }
   const entries=await Promise.all(Object.entries(documents).map(async([key,file])=>{
     const response=await fetch('./data/'+file+'.json',{cache:'no-store'});
-    if(!response.ok)throw new Error('Dati del menù non disponibili. Riprova tra poco.');
-    return [key,await response.json(),response.headers.get('X-Menu-Offline')==='1'];
+    if(!response.ok)throw new Error('Menù di emergenza non disponibile.');
+    return [key,await response.json()];
   }));
-  const data=Object.fromEntries(entries.map(([key,value])=>[key,value]));
-  return {...validate(data),offline:entries.some(([, ,offline])=>offline)||!navigator.onLine};
+  return {...validate({...Object.fromEntries(entries),offers:[]}),offline:true};
 }
 const normalize=text=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const catalog=byId('menu-list'), categoryNav=byId('categories'), search=byId('search');
@@ -25,8 +31,8 @@ function formatClosed(state){
   return 'Chiuso · riapre '+day+' alle '+next.time;
 }
 function status(){
-  byId('open-status').textContent=formatClosed(opening(data.hours));
-  notice(byId('availability'),data.offline||!navigator.onLine?'Menù offline. I prezzi potrebbero essere cambiati. Riconnettiti per inviare un ordine.':'');
+  byId('open-status').textContent=data.offline?'Orari da confermare':formatClosed(opening(data.hours));
+  notice(byId('availability'),data.offline||!navigator.onLine?'Menù di emergenza. Prezzi da verificare. Contatta il negozio per ordinare.':'');
   cart?.setOnline(navigator.onLine&&!data.offline);
 }
 
@@ -78,7 +84,10 @@ function editProduct(product){
     e.preventDefault();
     const [options,drink]=config();
     if(!configurations(product,options,data.menu.products).complete){notice(warning,'Completa tutte le scelte obbligatorie.');return;}
-    if(cart.add(product,options,drink))dialog.close();
+    if(cart.add(product,options,drink)){
+      dialog.close();
+      confirmQuantity(product);
+    }
     else notice(warning,'Quantità massima raggiunta per questa voce.');
   };
   update();dialog.showModal();
@@ -86,9 +95,60 @@ function editProduct(product){
 function customize(product){
   return product.groups.length||product.pizzaFlavors||product.extras?.length||product.drink;
 }
+let announcementTimer;
+function announce(text){
+  const message=byId('announcement');
+  clearTimeout(announcementTimer);
+  message.textContent=text;
+  announcementTimer=setTimeout(()=>{message.textContent='';},1900);
+}
 function choose(product){
   if(customize(product))editProduct(product);
-  else if(!cart.add(product))byId('announcement').textContent='Quantità massima raggiunta.';
+  else if(cart.add(product))confirmQuantity(product);
+  else announce('Quantità massima raggiunta.');
+}
+function updateAction(container,product){
+  const count=cart.quantity(product.id);
+  if(container.dataset.count===String(count))return;
+  const focused=container.contains(document.activeElement);
+  container.dataset.count=count;
+  const custom=customize(product);
+  if(!count||!product.available){
+    const action=custom?'Personalizza':'Aggiungi';
+    container.replaceChildren(el('button',{type:'button',disabled:!product.available,
+      'aria-label':action+' '+product.name,onclick:()=>choose(product)},
+      product.available?action:'Non disponibile'));
+  }else if(container.querySelector('output')){
+    container.querySelector('output').value=String(count);
+    return;
+  }else{
+    const minus=el('button',{type:'button','aria-label':'Togli '+product.name,onclick:()=>{
+      if(cart.removeOne(product.id))confirmQuantity(product);
+    }},'−');
+    const plus=el('button',{type:'button','aria-label':(custom?'Personalizza ancora ':'Aggiungi ')+product.name,
+      onclick:()=>choose(product)},'+');
+    const number=el('output',{'aria-label':'Quantità '+product.name,'aria-live':'off',text:count});
+    container.replaceChildren(el('div',{class:'stepper'},minus,number,plus));
+  }
+  if(focused)container.querySelector('button:last-child').focus({preventScroll:true});
+}
+function confirmQuantity(product){
+  const count=cart.quantity(product.id);
+  const person=cart.person();
+  announce((count?'✓ '+count+' × '+product.name:product.name+' · Rimosso')+(person?' · '+person:''));
+  for(const control of document.querySelectorAll('[data-product="'+product.id+'"]')){
+    updateAction(control,product);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      control.animate([{transform:'scale(1)'},{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:270});
+    }
+  }
+}
+function syncMenu(){
+  const products=new Map(data.menu.products.map(product=>[product.id,product]));
+  for(const control of document.querySelectorAll('[data-product]')){
+    const product=products.get(control.dataset.product);
+    if(product)updateAction(control,product);
+  }
 }
 function item(product,card=false){
   const price=product.priceCents===null?'Prezzo da confermare':money(product.priceCents);
@@ -98,9 +158,8 @@ function item(product,card=false){
   const description=detail?el('p',{text:detail}):null;
   const allergens=product.allergens===null?null:el('p',{text:product.allergens.length?
     'Allergeni verificati: '+product.allergens.join(', '):'Allergeni dichiarati dal negozio: nessuno'});
-  const action=el('button',{type:'button',disabled:!product.available,
-    'aria-label':(customize(product)?'Personalizza ':'Aggiungi ')+product.name,onclick:()=>choose(product)},
-    product.available?(customize(product)?'Personalizza':'Aggiungi'):'Non disponibile');
+  const action=el('div',{class:'menu-control','data-product':product.id});
+  updateAction(action,product);
   const figure=product.image?picture(product.image,'Illustrazione di '+product.name):null;
   if(card||figure)return el('article',{class:'card'},figure,title,description,allergens,el('p',{class:'price',text:price}),action);
   return el('article',{class:'menu-item'},el('div',{},title,description,allergens),
@@ -134,7 +193,7 @@ function offersUI(){
         ?[el('del',{text:money(original)}),' ',money(promotional)]:value),
       o.conditions?el('p',{text:o.conditions}):null);
   }));
-  if(!active.length)target.append(el('p',{class:'subtle',text:'Nessuna promozione attiva al momento.'}));
+  if(!active.length)target.append(el('p',{class:'subtle',text:data.offline?'Offerte da verificare con il negozio.':'Nessuna promozione attiva al momento.'}));
 }
 function browse(){
   const query=normalize(search.value.trim());
@@ -202,14 +261,29 @@ function contact(){
 function replaceData(next){
   data=next;lastOffers='';browse();offersUI();contact();status();
 }
+let refreshing=false;
 async function refreshOnline(){
+  if(refreshing)return;
+  refreshing=true;
   try{
-    const next=await fetchCatalog();cart.useData(next);replaceData(next);
-  }catch{data.offline=true;status();}
+    const current=data;
+    const next=await fetchCatalog();
+    if(data!==current)return;
+    if(!next.offline&&!current.offline&&next.revision===current.revision&&
+       JSON.stringify(next.offers)===JSON.stringify(current.offers)){
+      status();offersUI();cart.refreshTotals();
+      return;
+    }
+    cart.useData(next);replaceData(next);
+  }catch{
+    data={...data,offline:true,offers:[]};
+    cart.useData(data);replaceData(data);
+  }finally{refreshing=false;}
 }
 async function main(){
   data=await fetchCatalog();
   cart=createCart(data,fetchCatalog,replaceData);
+  byId('cart').addEventListener('close',syncMenu);
   replaceData(data);
   byId('menu').setAttribute('aria-busy','false');
   search.addEventListener('input',browse);
@@ -228,9 +302,12 @@ async function main(){
       else {await navigator.clipboard.writeText(link);byId('share-status').textContent='Link copiato.';}
     }catch(error){if(error.name!=='AbortError')byId('share-status').textContent=link;}
   };
-  window.addEventListener('offline',()=>{data.offline=true;status();});
+  window.addEventListener('offline',()=>{
+    data={...data,offline:true,offers:[]};cart.useData(data);replaceData(data);
+  });
   window.addEventListener('online',refreshOnline);
-  setInterval(()=>{status();offersUI();cart.refreshTotals();},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOnline();});
+  setInterval(()=>{if(!document.hidden)refreshOnline();},60000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 main().catch(error=>{

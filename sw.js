@@ -2,7 +2,7 @@ const VERSION='lasfinge2-v2-branch-1';
 const local=path=>new URL(path,self.registration.scope).href;
 const shell=[
   './','index.html','assets/css/site.css','assets/js/app.mjs','assets/js/core.mjs',
-  'assets/js/cart.mjs','assets/js/dom.mjs','manifest.json','img/logo.webp','img/qr-whatsapp.png',
+  'assets/js/backend.mjs','assets/js/cart.mjs','assets/js/dom.mjs','manifest.json','img/logo.webp','img/qr-whatsapp.png',
   'img/icon-192.png','img/icon-512.png','fonts/montserrat-latin-400-normal.woff2',
   'fonts/montserrat-latin-700-normal.woff2','fonts/montserrat-latin-800-normal.woff2'
 ];
@@ -22,6 +22,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   const scope=new URL(self.registration.scope);
   const path=url.pathname.slice(scope.pathname.length);
+  if(path==='admin'||path.startsWith('admin/')||path==='backend-config.json')return;
   const isData=data.includes(path);
   const isPage=request.mode==='navigate';
   const isAsset=shell.includes(path)||/^img\/[\w-]+\.(?:webp|png|jpg)$/.test(path);

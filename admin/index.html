@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pannello amministrativo · La Sfinge 2</title><link rel="stylesheet" href="admin.css"><script type="module" src="admin.mjs"></script>
+</head>
+<body><main>
+<header><h1>La Sfinge 2</h1><p>Pannello amministrativo</p></header>
+<section id="access">
+<form id="login">
+<h2>Accedi</h2>
+<label>Email dell’account <input id="email" type="email" autocomplete="username" required></label>
+<label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+<button class="primary" type="submit" disabled>Accedi</button>
+</form>
+<form id="mfa" hidden>
+<h2>Verifica in due passaggi</h2>
+<div id="enroll" hidden><p>Scansiona il QR con la tua app di autenticazione o inserisci la chiave manualmente.</p>
+<img id="mfa-qr" width="160" height="160" alt="QR per configurare l’autenticatore" hidden>
+<code id="mfa-key"></code></div>
+<label>Codice dall’app <input id="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+<button class="primary" type="submit">Verifica</button><button type="button" id="cancel-mfa">Annulla</button>
+</form>
+<p id="auth-status" role="status"></p>
+</section>
+<section id="admin" hidden>
+<div class="actions">
+<button id="save-draft">Salva bozza</button><button id="publish" class="primary">Salva e pubblica</button>
+<button id="discard">Scarta bozza</button><button id="logout">Esci</button>
+</div>
+<p id="revision"></p>
+<nav aria-label="Sezioni di gestione">
+<button data-view="dashboard">Dashboard</button><button data-view="products">Prodotti</button><button data-view="categories">Categorie</button><button data-view="offers">Promozioni</button>
+<button data-view="hours">Orari</button><button data-view="shop">Negozio e consegna</button><button data-view="preview">Anteprima</button><button data-view="history">Storico</button><button data-view="files">Backup</button>
+</nav>
+<p id="status" role="status"></p><section id="workspace"></section>
+</section>
+</main></body></html>

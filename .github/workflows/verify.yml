@@ -1,7 +1,7 @@
 name: Verifica del sito
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/website-v2]
   push:
     branches: [main]
   workflow_dispatch:
@@ -17,9 +17,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.22.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run lint
       - run: npm test
       - run: npm run build
+        env:
+          SFINGE_SUPABASE_URL: ${{ github.event_name == 'workflow_dispatch' && vars.SFINGE_SUPABASE_URL || '' }}
+          SFINGE_SUPABASE_PUBLISHABLE_KEY: ${{ github.event_name == 'workflow_dispatch' && vars.SFINGE_SUPABASE_PUBLISHABLE_KEY || '' }}
       - name: Consegna dell’artefatto per pubblicazione autorizzata
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -29,3 +33,22 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Avvia Supabase sul runner temporaneo
+        run: |
+          curl -fsSL --retry 3 https://github.com/supabase/cli/releases/download/v3.6.0/supabase_linux_amd64.tar.gz -o "$RUNNER_TEMP/cli.tar.gz"
+          echo "cbba6a39960ff3b4ca8c8052c0ae41dd150d15f0fa50fe1d86e29e2e96890327  $RUNNER_TEMP/cli.tar.gz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/cli.tar.gz" -C "$RUNNER_TEMP" supabase
+          "$RUNNER_TEMP/supabase" start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,storage-api,postgres-meta,supavisor > /dev/null
+      - name: Verifica Auth, TOTP e API PostgreSQL reali
+        run: node tools/test-supabase.mjs
