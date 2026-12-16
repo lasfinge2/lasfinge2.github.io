@@ -78,3 +78,13 @@ label{display:grid;gap:.2rem;font-size:.87rem}
 #totals .total{font-weight:800;color:var(--gold)}
 @media(min-width:650px){.cards,.offer-list{grid-template-columns:repeat(3,minmax(0,1fr))}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.header-inner{grid-template-columns:90px 1fr auto}.header-actions{grid-column:auto}.menu-item{padding:.8rem 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.menu-item{grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere}
+.menu-control{width:max-content;max-width:100%}
+.menu-control>button{min-width:122px;font-weight:700}
+.stepper{display:flex;align-items:center;background:var(--gold);color:var(--bg);border-radius:10px;font-weight:800}
+.stepper output{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.stepper button{width:44px;height:44px;padding:0;border:0;background:transparent;color:inherit;font-size:1.45rem;font-weight:800;line-height:1;touch-action:manipulation}
+.stepper button:active{background:#0002}
+.stepper button:focus-visible{outline:2px solid #222;outline-offset:-4px}
+.cart-message:not(:empty){position:fixed;z-index:4;bottom:calc(65px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:.55rem .95rem;text-align:center;overflow-wrap:anywhere;font-weight:700;font-size:.92rem;pointer-events:none;color:#14200d;background:var(--green);border-radius:12px;box-shadow:0 3px 14px #0008}
+@media(max-width:365px){.menu-control>button{padding-inline:.4rem;font-size:.8rem}}

@@ -84,7 +84,10 @@ function editProduct(product){
     e.preventDefault();
     const [options,drink]=config();
     if(!configurations(product,options,data.menu.products).complete){notice(warning,'Completa tutte le scelte obbligatorie.');return;}
-    if(cart.add(product,options,drink))dialog.close();
+    if(cart.add(product,options,drink)){
+      dialog.close();
+      confirmQuantity(product);
+    }
     else notice(warning,'Quantità massima raggiunta per questa voce.');
   };
   update();dialog.showModal();
@@ -92,9 +95,60 @@ function editProduct(product){
 function customize(product){
   return product.groups.length||product.pizzaFlavors||product.extras?.length||product.drink;
 }
+let announcementTimer;
+function announce(text){
+  const message=byId('announcement');
+  clearTimeout(announcementTimer);
+  message.textContent=text;
+  announcementTimer=setTimeout(()=>{message.textContent='';},1900);
+}
 function choose(product){
   if(customize(product))editProduct(product);
-  else if(!cart.add(product))byId('announcement').textContent='Quantità massima raggiunta.';
+  else if(cart.add(product))confirmQuantity(product);
+  else announce('Quantità massima raggiunta.');
+}
+function updateAction(container,product){
+  const count=cart.quantity(product.id);
+  if(container.dataset.count===String(count))return;
+  const focused=container.contains(document.activeElement);
+  container.dataset.count=count;
+  const custom=customize(product);
+  if(!count||!product.available){
+    const action=custom?'Personalizza':'Aggiungi';
+    container.replaceChildren(el('button',{type:'button',disabled:!product.available,
+      'aria-label':action+' '+product.name,onclick:()=>choose(product)},
+      product.available?action:'Non disponibile'));
+  }else if(container.querySelector('output')){
+    container.querySelector('output').value=String(count);
+    return;
+  }else{
+    const minus=el('button',{type:'button','aria-label':'Togli '+product.name,onclick:()=>{
+      if(cart.removeOne(product.id))confirmQuantity(product);
+    }},'−');
+    const plus=el('button',{type:'button','aria-label':(custom?'Personalizza ancora ':'Aggiungi ')+product.name,
+      onclick:()=>choose(product)},'+');
+    const number=el('output',{'aria-label':'Quantità '+product.name,'aria-live':'off',text:count});
+    container.replaceChildren(el('div',{class:'stepper'},minus,number,plus));
+  }
+  if(focused)container.querySelector('button:last-child').focus({preventScroll:true});
+}
+function confirmQuantity(product){
+  const count=cart.quantity(product.id);
+  const person=cart.person();
+  announce((count?'✓ '+count+' × '+product.name:product.name+' · Rimosso')+(person?' · '+person:''));
+  for(const control of document.querySelectorAll('[data-product="'+product.id+'"]')){
+    updateAction(control,product);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      control.animate([{transform:'scale(1)'},{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:270});
+    }
+  }
+}
+function syncMenu(){
+  const products=new Map(data.menu.products.map(product=>[product.id,product]));
+  for(const control of document.querySelectorAll('[data-product]')){
+    const product=products.get(control.dataset.product);
+    if(product)updateAction(control,product);
+  }
 }
 function item(product,card=false){
   const price=product.priceCents===null?'Prezzo da confermare':money(product.priceCents);
@@ -104,9 +158,8 @@ function item(product,card=false){
   const description=detail?el('p',{text:detail}):null;
   const allergens=product.allergens===null?null:el('p',{text:product.allergens.length?
     'Allergeni verificati: '+product.allergens.join(', '):'Allergeni dichiarati dal negozio: nessuno'});
-  const action=el('button',{type:'button',disabled:!product.available,
-    'aria-label':(customize(product)?'Personalizza ':'Aggiungi ')+product.name,onclick:()=>choose(product)},
-    product.available?(customize(product)?'Personalizza':'Aggiungi'):'Non disponibile');
+  const action=el('div',{class:'menu-control','data-product':product.id});
+  updateAction(action,product);
   const figure=product.image?picture(product.image,'Illustrazione di '+product.name):null;
   if(card||figure)return el('article',{class:'card'},figure,title,description,allergens,el('p',{class:'price',text:price}),action);
   return el('article',{class:'menu-item'},el('div',{},title,description,allergens),
@@ -230,6 +283,7 @@ async function refreshOnline(){
 async function main(){
   data=await fetchCatalog();
   cart=createCart(data,fetchCatalog,replaceData);
+  byId('cart').addEventListener('close',syncMenu);
   replaceData(data);
   byId('menu').setAttribute('aria-busy','false');
   search.addEventListener('input',browse);

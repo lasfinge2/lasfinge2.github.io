@@ -56,6 +56,7 @@ export function createCart(initial,readFresh,changed){
     row.quantity+=value;
     if(row.quantity<=0)rows.splice(index,1);
     persist();render();
+    if(!dialog.open)return;
     const target=row.quantity>0?out.querySelector('[data-qty="'+index+':'+value+'"]'):null;
     (target||selector).focus();
   }
@@ -109,7 +110,27 @@ export function createCart(initial,readFresh,changed){
       rows.push({...row,notes:'',drink});
     }
     persist();render();notice(feedback);
-    byId('announcement').textContent=product.name+' aggiunto a '+label(selected)+'. Quantità '+(existing?.quantity??1)+'.';
+
+    return true;
+  }
+  function selectedRows(id){
+    return rows.filter(row=>row.person===selected&&row.id===id);
+  }
+  function quantity(id){
+    return selectedRows(id).reduce((sum,row)=>sum+row.quantity,0);
+  }
+  function removeOne(id){
+    const matches=selectedRows(id);
+    if(!matches.length)return false;
+    const index=rows.indexOf(matches[0]);
+    if(matches.length>1){
+      render();
+      dialog.showModal();
+      out.querySelector('[data-qty="'+index+':-1"]').focus();
+      notice(feedback,'Scegli da quale variante togliere una porzione.');
+      return false;
+    }
+    consume(index,-1);
     return true;
   }
   function useData(next){
@@ -214,5 +235,5 @@ export function createCart(initial,readFresh,changed){
   });
   document.querySelectorAll('[data-open-cart]').forEach(b=>b.onclick=()=>{render();dialog.showModal();});
   showPeople();zones();render();
-  return {add,refreshTotals:orderTotal,setOnline(value){if(online!==value){online=value;render();}},useData};
+  return {add,quantity,removeOne,person:()=>names.length>1?label(selected):'',refreshTotals:orderTotal,setOnline(value){if(online!==value){online=value;render();}},useData};
 }
