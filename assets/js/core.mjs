@@ -38,7 +38,7 @@ export function validate(data) {
       !/^39\d{8,11}$/.test(settings.whatsapp)||!/^\+39\d{7,12}$/.test(settings.phone)||
       !web(settings.maps)||!web(settings.canonical)||!array(settings.recommended,x=>products.has(x),20)||
       !array(settings.delivery,z=>record(z)&&id(z.id)&&required(z.label,100)&&int(z.cents,0,10000)&&typeof z.confirmed==='boolean'&&optional(z.city,v=>required(v,100)),25)||
-      !unique(settings.delivery,'id')||typeof settings.preorders!=='boolean'||!optional(settings.loyalty,str)||
+      !optional(settings.deliveryPaused,v=>typeof v==='boolean')||!unique(settings.delivery,'id')||typeof settings.preorders!=='boolean'||!optional(settings.loyalty,str)||
       !optional(settings.googleReviews,web)||!array(settings.social,v=>record(v)&&required(v.name,80)&&web(v.url),12)||
       !optional(settings.privacyContact,v=>str(v,120))) fail('impostazioni');
   if (!record(hours)||hours.timeZone!=='Europe/Rome'||!array(hours.week,slots,7)||hours.week.length!==7||
@@ -175,4 +175,24 @@ export function quote(lines,offers,zone=null,now=new Date()){
   const discount=discounts.reduce((s,o)=>s+o.cents,0);
   return {subtotal,supplements,delivery,discount,discounts,total:subtotal+supplements+delivery-discount,
     partial:units.some(u=>u.price===null)||Boolean(zone&&!zone.confirmed)};
+}
+
+// Use the same Rome clock for the public UI and checkout, including devices with an incorrect date.
+export function catalogTime(data){
+  if(data.receivedAt==null)return new Date();
+  return new Date(Date.parse(data.asOf)+performance.now()-data.receivedAt);
+}
+export function prepareMenu(data){
+  const sauces=data.menu.products.find(p=>p.id==='menu-studenti')?.groups.find(g=>g.id==='salse');
+  for(const product of data.menu.products){
+    if(product.category!=='kebab')continue;
+    if(sauces&&/salse a scelta/i.test(product.description)&&!product.groups.some(g=>g.id==='salse')){
+      product.groups.push({...sauces,min:0});
+    }
+    const options=['Insalata','Pomodoro fresco','Cipolla'].filter(name=>product.description.toLowerCase().includes(name.toLowerCase()));
+    if(options.length&&!product.groups.some(g=>g.id==='senza')){
+      product.groups.push({id:'senza',name:'Senza',options,min:0,max:options.length});
+    }
+  }
+  return data;
 }

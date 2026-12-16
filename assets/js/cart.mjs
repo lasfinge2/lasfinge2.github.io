@@ -1,4 +1,4 @@
-import {LIMIT,money,configurations,hydrate,opening,quote} from './core.mjs';
+import {catalogTime,LIMIT,money,configurations,hydrate,opening,quote} from './core.mjs';
 import {byId,el,notice} from './dom.mjs';
 
 const KEY='la-sfinge-2-cart-v2';
@@ -26,7 +26,7 @@ export function createCart(initial,readFresh,changed){
     }catch{}
   }
   function orderTotal(){
-    const total=quote(rows,data.offers,zone());
+    const total=quote(rows,data.offers,zone(),catalogTime(data));
     const parts=[['Subtotale prodotti',total.subtotal],['Supplementi',total.supplements],['Sconti',total.discount?-total.discount:0],['Consegna',total.delivery],['Totale '+(total.partial?'indicativo':'finale'),total.total]];
     summary.replaceChildren(...parts.flatMap(([label,value],i)=>[
       el('dt',{text:label,class:i===4?'total':null}),
@@ -145,6 +145,9 @@ export function createCart(initial,readFresh,changed){
     zones();persist();render();
   }
   function zones(){
+    const suspended=data.settings.deliveryPaused||!data.settings.delivery.length;
+    fields.querySelector('[value="delivery"]').disabled=suspended;
+    byId('delivery-paused').hidden=!suspended;
     const select=fields.elements.zone;
     const previous=select.value||'lanzo';
     select.replaceChildren(...data.settings.delivery.map(z=>el('option',{value:z.id,text:z.label+' · '+money(z.cents)})));
@@ -162,6 +165,9 @@ export function createCart(initial,readFresh,changed){
       }
     }
     const selectedZone=zone();
+    if(fields.querySelector('[value="delivery"]').disabled&&fields.elements.fulfilment.value==='delivery'){
+      fields.elements.fulfilment.value='';
+    }
     const wantsDelivery=fields.elements.fulfilment.value==='delivery';
     byId('delivery-fields').hidden=!wantsDelivery;
     for(const k of ['address','number','city','zone'])fields.elements[k].required=wantsDelivery;
@@ -183,6 +189,7 @@ export function createCart(initial,readFresh,changed){
     e.preventDefault();if(working||!online||!rows.length)return;
     let values=new FormData(fields);
     if(!clean(values.get('name'),80)){notice(feedback,'Inserisci il nome del cliente.');fields.elements.name.focus();return;}
+    if(!values.get('fulfilment')){notice(feedback,'Seleziona ritiro o consegna.');return;}
     if(values.get('fulfilment')==='delivery'&&['address','number','city'].some(k=>!clean(values.get(k)))){
       notice(feedback,'Completa indirizzo, numero civico e comune.');return;
     }
@@ -192,9 +199,14 @@ export function createCart(initial,readFresh,changed){
       const latest=await readFresh();
       useData(latest);changed(latest);
       if(latest.offline)throw new Error('Menù di emergenza. Contatta il negozio per ordinare.');
+      if(values.get('fulfilment')==='delivery'&&(latest.settings.deliveryPaused||!latest.settings.delivery.length)){
+        fields.elements.fulfilment.value='';
+        delivery();
+        notice(feedback,'Consegne sospese. Conferma se desideri il ritiro in negozio.');return;
+      }
       values=new FormData(fields);
       if(rows.some(r=>!r.available||r.review||r.optionsChanged)){notice(feedback,'Il menù è stato aggiornato. Controlla prezzi e disponibilità prima di continuare.');return;}
-      if(!opening(data.hours).open&&(!data.settings.preorders||!values.get('time'))){
+      if(!opening(data.hours,catalogTime(data)).open&&(!data.settings.preorders||!values.get('time'))){
         notice(feedback,data.settings.preorders?'Indica l’orario desiderato per il preordine.':'Il locale è chiuso. Potrai inviare l’ordine all’apertura.');return;
       }
       const total=orderTotal();

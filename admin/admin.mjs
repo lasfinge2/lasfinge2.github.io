@@ -130,7 +130,16 @@ function offers(){
   }
   o.bundle.forEach(b=>addBundle(b.productId,b.quantity));
   const types=[['fixed','Prezzo fisso'],['percent','Percentuale'],['amount','Sconto in euro'],['delivery','Consegna gratuita']];
+  const schedule=days=>{
+    const start=rome().day;
+    const end=new Date(start);
+    end.setUTCDate(end.getUTCDate()+days);
+    f.elements.start.value=start+'T00:00';
+    f.elements.end.value=end.toISOString().slice(0,10)+'T00:00';
+    pending();
+  };
   const f=form('Promozione',[
+    el('div',{class:'actions'},btn('Solo oggi',()=>schedule(1)),btn('Sette giorni',()=>schedule(7))),
     picker(data.offers,'Nuova promozione'),label('Nome',input('name',o.name)),label('Descrizione',text('description',o.description)),
     label('Condizioni',text('conditions',o.conditions)),check('active','Attiva',o.active),
     el('p',{text:o.id?'Stato · '+offerStatus(o):''}),
@@ -188,13 +197,24 @@ function dashboard(){
   const groups=['Attiva','Programmata','Scaduta','Disattivata','Archiviata'].map(label=>{
     const offersByStatus=data.offers.filter(o=>offerStatus(o)===label);
     return el('section',{class:'card'},el('h3',{text:label+' · '+offersByStatus.length}),
-      ...offersByStatus.map(o=>btn(o.name,()=>{
-        itemIndex=data.offers.findIndex(x=>x.id===o.id);view='offers';render();
-      })));
+      ...offersByStatus.map(o=>el('div',{class:'actions'},btn(o.name,()=>openOffer(o)),
+        o.archived?null:btn(o.active?'Disattiva':'Attiva',()=>save(d=>{
+          d.offers.find(x=>x.id===o.id).active=!o.active;
+        },'Stato aggiornato. Premi Salva e pubblica.')))));
   });
   workspace.replaceChildren(el('h2',{text:'Dashboard'}),
     el('p',{text:data.menu.products.filter(p=>p.available).length+' prodotti disponibili su '+data.menu.products.length+' · '+(live?'Aperto':'Chiuso')}),
-    btn('Modifica orari',()=>{view='hours';render();}),
+    el('div',{class:'actions'},
+      btn('Modifica orari',()=>{view='hours';render();}),
+      btn('Modifica prezzi e disponibilità',()=>{view='prices';render();}),
+      btn(data.settings.deliveryPaused?'Riattiva consegne':'Sospendi consegne',()=>save(d=>{
+        d.settings.deliveryPaused=!d.settings.deliveryPaused;
+      },'Consegne aggiornate nella scheda. Premi Salva e pubblica.')),
+      btn('Chiudi oggi',()=>{
+        if(confirm('Impostare la chiusura per oggi fino a mezzanotte?'))save(d=>{
+          d.hours.exceptions[rome().day]=[];
+        },'Chiusura impostata. Premi Salva e pubblica.');
+      })),
     el('div',{class:'controls'},groups));
 }
 function dayEditor(title,initial){
@@ -290,6 +310,7 @@ function shop(){
   }
   s.delivery.forEach(addZone);
   form('Negozio e consegna',[
+    check('paused','Sospendi le consegne',s.deliveryPaused),
     check('preorders','Abilita i preordini quando il locale è chiuso',s.preorders),
     label('Prodotti consigliati',select('recommended',options(data.menu.products),s.recommended,true)),
     label('Tessera fedeltà cartacea (condizioni approvate)',text('loyalty',s.loyalty)),
@@ -297,7 +318,7 @@ function shop(){
     label('Social ufficiali (nome | indirizzo HTTPS, uno per riga)',text('social',s.social.map(a=>a.name+' | '+a.url).join('\n'))),
     label('Recapito per la privacy (da verificare)',input('privacy',s.privacyContact??'')),zones,btn('Aggiungi zona',()=>{addZone();pending();})
   ],v=>save(d=>{
-    Object.assign(d.settings,{preorders:v.has('preorders'),recommended:v.getAll('recommended'),loyalty:v.get('loyalty').trim()||null,
+    Object.assign(d.settings,{deliveryPaused:v.has('paused'),preorders:v.has('preorders'),recommended:v.getAll('recommended'),loyalty:v.get('loyalty').trim()||null,
       googleReviews:v.get('reviews').trim()||null,privacyContact:v.get('privacy').trim()||null,
       social:asLines(v.get('social')).map(line=>{const [name,url]=line.split('|').map(x=>x.trim());return {name,url};}),
       delivery:zoneDraft.map(z=>({id:z.value.id||slug(z.name.value),label:z.name.value.trim(),cents:cents(z.amount.value),
@@ -307,7 +328,7 @@ function shop(){
 function preview(){
   const s=opening(data.hours);
   workspace.replaceChildren(el('h2',{text:'Anteprima'}),el('p',{text:s.open?'Aperto ora':'Chiuso'}),
-    el('h3',{text:'Promozioni attive'}),...activeOffers(data.offers).map(o=>el('p',{text:o.name+' · '+o.description})),
+    el('h3',{text:'Promozioni attive'}),...activeOffers(data.offers).map(offerCard),
     ...data.menu.categories.map(category=>el('div',{class:'card'},el('h3',{text:category.name}),data.menu.products.filter(p=>p.category===category.id&&p.available)
       .map(p=>el('p',{text:p.name+' · '+(p.priceCents===null?'Prezzo da confermare':money(p.priceCents))})))));
 }
@@ -341,7 +362,7 @@ function exchange(){
 }
 function render(){
   syncControls();
-  const views={dashboard,products,categories,offers,hours,shop,preview,history,files:exchange};
+  const views={dashboard,prices,calendar,products,categories,offers,hours,shop,preview,history,files:exchange};
   document.querySelectorAll('nav button').forEach(button=>{
     if(button.dataset.view===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });
@@ -446,3 +467,66 @@ connect(next=>{
   workspace.replaceChildren();debug();byId('revision').textContent='';
   byId('admin').hidden=true;byId('access').hidden=false;
 }).then(call=>{rpc=call;}).catch(error=>{byId('auth-status').textContent=error.message;});
+
+function prices(){
+  const search=input('filter','','search',{placeholder:'Cerca per nome o categoria'});
+  const rows=el('div',{class:'quick-list'});
+  const products=data.menu.products.map(product=>{
+    const amount=input('price',price(product.priceCents),'text',{inputmode:'decimal','aria-label':'Prezzo di '+product.name});
+    const available=check('stock','Disponibile',product.available);
+    const category=data.menu.categories.find(c=>c.id===product.category).name;
+    const row=el('div',{class:'quick-row'},el('strong',{text:product.name}),amount,available);
+    rows.append(row);
+    return {row,amount,available,match:(category+' '+product.name).toLowerCase()};
+  });
+  search.oninput=()=>{
+    for(const entry of products)entry.row.hidden=!entry.match.includes(search.value.trim().toLowerCase());
+  };
+  form('Prezzi e disponibilità',[el('p',{text:'Prezzi in euro. Lascia vuoto per richiedere conferma.'}),rows],()=>save(d=>{
+    products.forEach(({amount,available},i)=>{
+      const product=d.menu.products[i];
+      product.priceCents=cents(amount.value);
+      product.available=available.querySelector('input').checked;
+    });
+  },'Modifiche applicate. Verifica e pubblica.'));
+  workspace.prepend(label('Filtra prodotti',search));
+}
+function openOffer(offer){
+  itemIndex=data.offers.indexOf(offer);
+  view='offers';render();
+}
+function offerCard(o){
+  const value=o.type==='delivery'?'Consegna gratuita':o.type==='percent'?'−'+o.value+'%':(o.type==='amount'?'−':'')+money(o.value);
+  return el('article',{class:'card'},o.image?el('img',{src:'../'+o.image,alt:'',loading:'lazy'}):null,
+    el('h3',{text:o.name}),el('strong',{text:value}),el('p',{text:o.description}),
+    el('p',{text:o.conditions||''}),el('p',{text:slotText(o.slots)}));
+}
+function calendar(){
+  const month=input('month',rome().day.slice(0,7),'month');
+  const list=el('div',{class:'calendar'});
+  function draw(){
+    list.replaceChildren();
+    if(!month.value)return;
+    const first=new Date(month.value+'-01T00:00:00Z');
+    const days=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
+    for(let i=1;i<=days;i++){
+      const date=month.value+'-'+String(i).padStart(2,'0');
+      const weekday=new Date(date).getUTCDay();
+      const scheduled=data.offers.filter(o=>{
+        if(!o.active||o.archived)return false;
+        const slots=o.slots?.length?o.slots:[['00:00','24:00']];
+        return slots.some(([a,b])=>{
+          const allowed=d=>!o.days?.length||o.days.includes(d);
+          const overlaps=(start,end)=>start<end&&(!o.end||date+'T'+start<o.end)&&(!o.start||date+'T'+end>o.start);
+          if(a<b)return allowed(weekday)&&overlaps(a,b);
+          return (allowed(weekday)&&overlaps(a,'24:00'))||(allowed((weekday+6)%7)&&overlaps('00:00',b));
+        });
+      });
+      list.append(el('div',{class:'card'},el('strong',{text:weekdays[weekday]+' '+i}),
+        scheduled.map(o=>btn(o.name,()=>openOffer(o)))));
+    }
+  }
+  month.onchange=draw;
+  workspace.replaceChildren(el('h2',{text:'Calendario promozioni'}),label('Mese',month),list);
+  draw();
+}

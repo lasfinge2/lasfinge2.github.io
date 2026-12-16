@@ -1,4 +1,4 @@
-import {activeOffers,configurations,money,opening,rome,validate} from './core.mjs';
+import {catalogTime,prepareMenu,activeOffers,configurations,money,opening,rome,validate} from './core.mjs';
 import {byId,el,notice,picture} from './dom.mjs';
 import {createCart} from './cart.mjs';
 
@@ -16,7 +16,7 @@ async function fetchCatalog(){
     if(!response.ok)throw new Error('Menù di emergenza non disponibile.');
     return [key,await response.json()];
   }));
-  return {...validate({...Object.fromEntries(entries),offers:[]}),offline:true};
+  return {...prepareMenu(validate({...Object.fromEntries(entries),offers:[]})),offline:true};
 }
 const normalize=text=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const catalog=byId('menu-list'), categoryNav=byId('categories'), search=byId('search');
@@ -26,12 +26,12 @@ function formatClosed(state){
   if(state.open)return 'Aperto ora';
   const next=state.next;
   if(!next)return 'Chiuso';
-  if(next.day===rome().day)return 'Chiuso · riapre oggi alle '+next.time;
+  if(next.day===rome(catalogTime(data)).day)return 'Chiuso · riapre oggi alle '+next.time;
   const day=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(next.day));
   return 'Chiuso · riapre '+day+' alle '+next.time;
 }
 function status(){
-  byId('open-status').textContent=data.offline?'Orari da confermare':formatClosed(opening(data.hours));
+  byId('open-status').textContent=data.offline?'Orari da confermare':formatClosed(opening(data.hours,catalogTime(data)));
   notice(byId('availability'),data.offline||!navigator.onLine?'Menù di emergenza. Prezzi da verificare. Contatta il negozio per ordinare.':'');
   cart?.setOnline(navigator.onLine&&!data.offline);
 }
@@ -167,8 +167,8 @@ function item(product,card=false){
 }
 function offersUI(){
   const eligible=(p)=>p.available&&p.priceCents!==null;
-  const active=activeOffers(data.offers).filter(o=>{
-    if(o.type==='delivery')return data.settings.delivery.some(z=>z.confirmed&&z.cents>0);
+  const active=activeOffers(data.offers,catalogTime(data)).filter(o=>{
+    if(o.type==='delivery')return !data.settings.deliveryPaused&&data.settings.delivery.some(z=>z.confirmed&&z.cents>0);
     if(o.bundle.length){
       const members=o.bundle.map(r=>({product:data.menu.products.find(p=>p.id===r.productId),quantity:r.quantity}));
       return members.every(r=>eligible(r.product))&&(o.type!=='fixed'||o.value<members.reduce((sum,r)=>sum+r.product.priceCents*r.quantity,0));
@@ -252,7 +252,7 @@ function contact(){
   const contact=byId('contacts');
   contact.replaceChildren(el('p',{text:s.address+', '+s.city}),el('p',{},el('a',{href:'tel:'+s.phone,text:s.phoneDisplay}),' · ',el('a',{href:whatsapp,text:s.whatsappDisplay})),...hours,
     ...Object.entries(data.hours.exceptions).map(([d,value])=>el('p',{text:d.split('-').reverse().join('/')+' · '+slots(value)})),
-    ...s.delivery.map(z=>el('p',{text:z.label+' '+money(z.cents)+(z.confirmed?'':' · consegna da confermare')})),
+    ...(s.deliveryPaused?[el('p',{text:'Consegne sospese · Ritiro in negozio disponibile'})]:s.delivery.map(z=>el('p',{text:z.label+' '+money(z.cents)+(z.confirmed?'':' · consegna da confermare')}))),
     ...(s.loyalty?[el('div',{},el('h3',{text:'Tessera fedeltà cartacea'}),el('p',{text:s.loyalty}))]:[]),
     ...(s.googleReviews?[el('p',{},el('a',{href:s.googleReviews,text:'Recensioni su Google'}))]:[]),
     ...s.social.map(link=>el('p',{},el('a',{href:link.url,text:link.name}))));
@@ -271,6 +271,7 @@ async function refreshOnline(){
     if(data!==current)return;
     if(!next.offline&&!current.offline&&next.revision===current.revision&&
        JSON.stringify(next.offers)===JSON.stringify(current.offers)){
+      current.asOf=next.asOf;current.receivedAt=next.receivedAt;
       status();offersUI();cart.refreshTotals();
       return;
     }

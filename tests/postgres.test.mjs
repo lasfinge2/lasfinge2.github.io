@@ -34,7 +34,7 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
       create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
       insert into auth.users values('${admin}'),('${client}'),('${second}');
     `);
-    for(const file of ['20261215234500_catalog.sql','20261215234600_seed_initial_catalog.sql']){
+    for(const file of ['20261215234500_catalog.sql','20261215234600_seed_initial_catalog.sql','20261216010000_operations.sql']){
       await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
     }
     await db.query("insert into catalog.admin_profiles(user_id,role) values ($1,'owner'),($2,'editor')",[admin,second]);
@@ -78,6 +78,7 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     invalid.menu.products[0].priceCents=400;invalid.offers[0].products=['missing-product'];
     await assert.rejects(save(invalid,live.revision,null,true),e=>e.code==='23503');
     const edited=fixture();
+    edited.settings.deliveryPaused=true;
     edited.settings.internalNote='private fixture';
     edited.settings.delivery[0].secret='private nested fixture';
     edited.menu.products[0].priceCents=401;
@@ -109,6 +110,7 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     assert.deepEqual(updated.offers.map(o=>o.id),['test-tacos']);
     assert.equal(updated.menu.products[0].priceCents,401);
     assert.equal(updated.settings.delivery[0].cents,325);
+    assert.equal(updated.settings.deliveryPaused,true);
     assert.equal(updated.settings.internalNote,undefined);
     assert.equal(updated.settings.delivery[0].secret,undefined);
     await role('authenticated',admin);
