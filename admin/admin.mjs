@@ -194,26 +194,89 @@ function dashboard(){
   });
   workspace.replaceChildren(el('h2',{text:'Dashboard'}),
     el('p',{text:data.menu.products.filter(p=>p.available).length+' prodotti disponibili su '+data.menu.products.length+' · '+(live?'Aperto':'Chiuso')}),
+    btn('Modifica orari',()=>{view='hours';render();}),
     el('div',{class:'controls'},groups));
 }
-function hours(){
-  const exceptions=el('div',{});const entries=[];
-  function row(date='',value=''){
-    const day=input('date',date,'date',{required:true}), time=input('exception-slots',value);
-    const entry=el('div',{class:'controls'},label('Data',day),label('Fasce (vuoto = chiuso)',time));
-    const record={entry,day,time};entries.push(record);
-    entry.append(btn('Rimuovi eccezione',()=>{entries.splice(entries.indexOf(record),1);entry.remove();pending();}));exceptions.append(entry);
+function dayEditor(title,initial){
+  const closed=input('closed','','checkbox',{checked:!initial.length});
+  const rows=el('div',{class:'time-rows'});
+  const add=btn('Aggiungi fascia',()=>{append();pending();});
+  const fields=el('div',{},rows,add);
+  const card=el('fieldset',{class:'schedule'},el('legend',{text:title}),
+    el('label',{class:'check'},closed,'Chiuso'),fields);
+  function append([start,end]=['','']){
+    const from=input('from',start,'time',{required:true});
+    const to=input('to',end==='24:00'?'00:00':end,'time',{required:true});
+    const row=el('div',{class:'time-row'},label('Apertura',from),label('Chiusura',to));
+    const remove=btn('Rimuovi',()=>{
+      row.remove();
+      if(!rows.childElementCount)closed.checked=true;
+      update();pending();
+    });
+    row.append(remove);rows.append(row);
+    add.disabled=rows.childElementCount>=12;
   }
-  Object.entries(data.hours.exceptions).forEach(([d,v])=>row(d,slotText(v)));
-  form('Orari · Europe/Rome',[
-    el('p',{text:'Scrivi le fasce come 10:30-15:00, 17:00-24:00. Lascia vuoto per un giorno di chiusura.'}),
-    ...weekdays.map((day,i)=>label(day,input('day-'+i,slotText(data.hours.week[i])))),
-    el('fieldset',{},el('legend',{text:'Festività e orari straordinari'}),exceptions,btn('Aggiungi eccezione',()=>{row();pending();}))
-  ],v=>save(d=>{
-    d.hours.week=weekdays.map((_,i)=>slots(v.get('day-'+i)));
-    d.hours.exceptions=Object.fromEntries(entries.map(e=>[e.day.value,slots(e.time.value)]));
-    if(Object.keys(d.hours.exceptions).length!==entries.length)throw new Error('Usa ogni data straordinaria una sola volta.');
-  },'Orari salvati in memoria.'));
+  function update(){
+    if(!closed.checked&&!rows.childElementCount)append();
+    fields.hidden=closed.checked;
+    for(const field of rows.querySelectorAll('input'))field.disabled=closed.checked;
+    add.disabled=rows.childElementCount>=12;
+  }
+  initial.forEach(append);
+  closed.onchange=update;
+  update();
+  function read(){
+    if(closed.checked)return [];
+    return Array.from(rows.children,row=>{
+      const [from,to]=row.querySelectorAll('input');
+      const end=to.value==='00:00'?'24:00':to.value;
+      if(from.value===end){
+        from.focus();
+        throw new Error(title+' · Scegli orari diversi per apertura e chiusura.');
+      }
+      return [from.value,end];
+    }).sort(([a],[b])=>a.localeCompare(b));
+  }
+  return {card,read};
+}
+function hours(){
+  const week=weekdays.map((day,i)=>dayEditor(day,data.hours.week[i]));
+  const exceptions=el('div',{class:'week'});
+  const entries=new Set();
+  function addDate(date='',ranges=[]){
+    const day=input('date',date,'date',{required:true});
+    const {card,read}=dayEditor('Orario straordinario',ranges);
+    const entry={day,read};
+    entries.add(entry);
+    card.querySelector('legend').after(label('Data',day));
+    card.append(btn('Rimuovi eccezione',()=>{
+      entries.delete(entry);card.remove();pending();
+    }));
+    exceptions.append(card);
+    return day;
+  }
+  for(const [date,ranges] of Object.entries(data.hours.exceptions))addDate(date,ranges);
+  const editor=form('Orari di apertura',[
+    el('p',{text:'Ora di Roma. Per chiudere a mezzanotte scegli 00:00. Se la chiusura precede l’apertura, la fascia termina il giorno dopo.'}),
+    el('div',{class:'week'},[1,2,3,4,5,6,0].map(i=>week[i].card)),
+    el('h3',{text:'Festività e orari straordinari'}),
+    el('p',{text:'Per queste date vale l’orario speciale al posto di quello settimanale.'}),
+    exceptions,btn('Aggiungi data',()=>{addDate().focus();pending();})
+  ],()=>save(d=>{
+    d.hours.week=week.map(day=>day.read());
+    d.hours.exceptions={};
+    for(const {day,read} of entries){
+      if(Object.hasOwn(d.hours.exceptions,day.value)){
+        day.focus();
+        throw new Error('Hai inserito due volte la stessa data.');
+      }
+      d.hours.exceptions[day.value]=read();
+    }
+  },'Orari pronti. Premi Salva e pubblica per aggiornare il menù.'));
+  editor.append(btn('Salva e pubblica tutte le modifiche',()=>{
+    if(editPending||dirty||state.draft)commit(true);
+    else debug('Gli orari sono già aggiornati.');
+  }));
 }
 function shop(){
   const s=data.settings;
