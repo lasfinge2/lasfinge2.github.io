@@ -1,6 +1,7 @@
 const types=new Set(['visit','view','add','cart','whatsapp','map','phone','offer','js_error']);
 const reply=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
 export async function onRequest({request,env}){
+  if(env.SFINGE_METRICS!=='true')return reply(404);
   if(request.method!=='POST'||request.headers.get('Origin')!==new URL(request.url).origin)return reply(403);
   const size=Number(request.headers.get('content-length'));
   if(!size||size>3000||request.headers.get('content-type')!=='application/json')return reply(400);
@@ -15,7 +16,7 @@ export async function onRequest({request,env}){
     const digest=await crypto.subtle.sign('HMAC',key,encoder.encode(Math.floor(Date.now()/3600000)+'|'+ip));
     const hash=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
     const response=await fetch(env.SFINGE_SUPABASE_URL+'/rest/v1/rpc/collect_metrics',{
-      method:'POST',headers:{apikey:env.SFINGE_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+      method:'POST',redirect:'error',headers:{apikey:env.SFINGE_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
       body:JSON.stringify({secret:env.EDGE_SECRET,source_hash:hash,events:events.map(({kind,id})=>({kind,id}))})
     });
     return reply(response.ok?204:503);

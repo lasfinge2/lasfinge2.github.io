@@ -1,4 +1,6 @@
 begin;
+alter table catalog.admin_profiles add column manage_orders boolean not null default false,
+ add column manage_cards boolean not null default false;
 create table catalog.orders(
  id uuid primary key, created_at timestamptz not null default now(),
  items jsonb not null check(jsonb_typeof(items)='array' and jsonb_array_length(items) between 1 and 50 and octet_length(items::text)<=32000),
@@ -65,6 +67,9 @@ create function public.admin_orders(target uuid default null, previous text defa
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
  perform catalog.require_admin();
+ if not exists(select from catalog.admin_profiles where user_id=auth.uid() and (role='owner' or manage_orders)) then
+   raise exception 'Autorizzazione richiesta' using errcode='42501';
+ end if;
  if not coalesce((select orders from catalog.module_config),false) then return null; end if;
  if target is not null then
    update catalog.orders set status=state where id=target and status=previous and (
@@ -87,6 +92,9 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare threshold int; change int:=0; ref text; balance int;
 begin
  perform catalog.require_admin();
+ if not exists(select from catalog.admin_profiles where user_id=auth.uid() and (role='owner' or manage_cards)) then
+   raise exception 'Autorizzazione richiesta' using errcode='42501';
+ end if;
  select reward_threshold into threshold from catalog.module_config for share;
  if threshold is null then return null; end if;
  if operation='info' then return jsonb_build_object('threshold',threshold); end if;

@@ -144,6 +144,10 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     assert.equal(await register(),client);
     await assert.rejects(db.exec('select public.admin_orders()'),e=>e.code==='42501');
     await role('authenticated',admin);
+    await role('authenticated',second);
+    await assert.rejects(db.exec('select public.admin_orders()'),e=>e.code==='42501');
+    await assert.rejects(db.exec("select public.admin_card('issue')"),e=>e.code==='42501');
+    await role('authenticated',admin);
     const advance=(from,to)=>one('select public.admin_orders($1,$2,$3) as value',[client,from,to]);
     await assert.rejects(advance('In attesa','Completato'));
     assert.equal((await advance('In attesa','Confermato')).confirmed,1);
