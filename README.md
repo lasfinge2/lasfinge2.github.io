@@ -2,7 +2,7 @@
 
 **V3 in revisione** · Cloudflare Pages, Supabase e GitHub Actions. Nessun rilascio automatico. I moduli aggiuntivi sono spenti.
 
-[Guida negozio](docs/TITOLARE.md) · [Architettura, database e API](docs/ARCHITETTURA.md) · [Rilascio e ripristino](docs/OPERAZIONI.md) · [Sicurezza](SECURITY.md) · [Novità](CHANGELOG.md) · [Portfolio IT/EN](docs/PORTFOLIO.md)
+[Tessera digitale](docs/FEDELTA.md) · [Guida negozio](docs/TITOLARE.md) · [Architettura, database e API](docs/ARCHITETTURA.md) · [Rilascio e ripristino](docs/OPERAZIONI.md) · [Sicurezza](SECURITY.md) · [Novità](CHANGELOG.md) · [Portfolio IT/EN](docs/PORTFOLIO.md)
 
 Menù statico di La Sfinge 2, Via Roma 7/A, Lanzo Torinese. L’app usa HTML, CSS e JavaScript nativi e non richiede un account cliente. WhatsApp apre un riepilogo che il cliente può controllare e inviare.
 

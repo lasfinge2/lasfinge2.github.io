@@ -6,3 +6,7 @@
 - D · Richieste con ricalcolo, stati, autorizzazioni distinte e tessere QR. Moduli spenti per impostazione iniziale.
 
 Nessuna variazione deliberata di listino o promozione pubblicata. Vedere docs/OPERAZIONI.md prima di aggiornare un database esistente.
+
+## Estensione fedeltà
+
+Pagina /fedelta/, recupero privato, regole configurabili, pagamento verificato, premi e storni atomici, scanner dedicato e test di concorrenza. Attivazione separata.

@@ -18,8 +18,8 @@ export async function onRequest({request,env}){
     if(action==='forget')return reply(200,{},'');
     if(!['create','recover','read','rules','save'].includes(action))return reply(400);
     if(!ip||!secret||secret.length<32)return reply(503);
-    const operation=['create','rules'].includes(action)?action:'read';
     const stored=request.headers.get('Cookie')?.split(/;\s*/).find(s=>s.startsWith(cookieName+'='))?.split('=')[1];
+    const operation=['create','rules'].includes(action)?action:action==='read'&&!stored?'rules':'read';
     const code=action==='create'?hex(crypto.getRandomValues(new Uint8Array(20))):action==='recover'?recovery:stored;
     if(operation!=='rules'&&(typeof code!=='string'||!/^([a-f0-9]{40})$/.test(code)))return reply(401);
     const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);

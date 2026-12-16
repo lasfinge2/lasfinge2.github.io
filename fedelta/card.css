@@ -23,3 +23,5 @@ ol{text-align:left;padding:0;list-style:none}li{padding:.5rem 0;border-bottom:1p
 footer{color:#d5d0c0;font-size:.88rem}
 #message:not(:empty){border-left:3px solid #ebc64c;padding:.6rem;background:#231f16}
 #secret{border-color:#ebc64c}
+
+#dots[hidden]{display:none}

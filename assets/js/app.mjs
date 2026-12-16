@@ -313,7 +313,9 @@ async function main(){
       try{
         const res=await fetch('/api/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'read'}),signal:AbortSignal.timeout(6000)});
         if(!res.ok)throw Error();
-        loyalty.value=(await res.json()).id;
+        const {id}=await res.json();
+        if(!id)throw Error();
+        loyalty.value=id;
         byId('card-status').textContent='Tessera associata. Puoi togliere il codice prima di ordinare.';
       }catch{byId('card-status').textContent='Tessera non disponibile. Inserisci il codice oppure recuperala nella sezione Fedeltà.';}
     };

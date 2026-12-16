@@ -46,6 +46,7 @@ async function run(action){
     const recovery=$('code').value.replace(/[ -]/g,'').toLowerCase();
     const data=await call(action,{...(action==='recover'?{recovery}:{}),...(action==='read'&&prior?{prior}:{}),remember:action==='save'});
     message('');
+    if(action==='read'&&!data.id){program(data);$('welcome').hidden=false;return;}
     if(action==='forget'){location.reload();return;}
     if(data.recovery){
       $('secret').hidden=false;

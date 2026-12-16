@@ -15,7 +15,7 @@ function panel(root,title){
   }
   return {area,run};
 }
-export function orders(root,call){
+export function orders(root,call,openCard){
   const {area,run}=panel(root,'Ordini');
   const reload=()=>button('Aggiorna',()=>load());
   function load(args={}){
@@ -33,6 +33,7 @@ export function orders(root,call){
           return el('article',{class:'card'},el('h3',{text:row.mode+' · '+row.status+' · '+money(row.total)}),
             el('p',{text:date(row.created_at)+' · '+row.id}),row.card_id?el('p',{text:'Tessera · '+row.card_id+' · Prodotti netti '+money(row.goods)}):null,
             el('ul',{},row.items.map(text=>el('li',{text}))),
+            row.card_id&&row.status==='Completato'&&openCard?button('Verifica pagamento e tessera',()=>openCard(row)):null,
             next?el('div',{class:'controls'},move(next),move('Annullato')):null);
         }));
     });
@@ -56,7 +57,7 @@ async function decode(file){
 const field=(name,element)=>el('label',{},name,element);
 const euros=value=>el('input',{type:'number',step:'0.01',min:'0',max:'10000',inputmode:'decimal',value,required:true});
 const cents=input=>Math.round(input.valueAsNumber*100);
-export function cards(root,call){
+export function cards(root,call,order=null){
   const {area,run}=panel(root,'Tessere fedeltà');
   const code=el('input',{placeholder:'Codice sotto il QR',autocomplete:'off'});
   const file=el('input',{type:'file',accept:'image/*',capture:'environment'});
@@ -74,6 +75,7 @@ export function cards(root,call){
   };
   let popup;
   function camera(){
+    if(popup&&!popup.closed){popup.focus();return;}
     popup=window.open('/admin/scanner/','_blank','popup,width=440,height=680');
     if(!popup){message.textContent='Consenti la finestra o seleziona una foto.';return;}
     const listener=e=>{
@@ -119,6 +121,11 @@ export function cards(root,call){
     code.value=id;
     const receipt=el('input',{maxlength:48,placeholder:'Data-cassa-numero o UUID ordine',required:true,pattern:'[A-Za-z0-9\\-]{4,48}'});
     const amount=euros(''),paid=el('input',{type:'checkbox',required:true});
+    if(order?.card_id===id){
+      receipt.value=order.id;receipt.readOnly=true;
+      amount.value=order.goods/100;amount.readOnly=true;
+      order=null;
+    }
     const prize=el('select',{},prizes.map(text=>el('option',{text,value:text})));
     const ledger=el('div'),earlier=button('Movimenti precedenti',()=>run(async()=>{
       const page=await query({operation:'lookup',token:id,prior});
@@ -169,5 +176,10 @@ export function cards(root,call){
     button('Scansiona QR',camera),field('Oppure scegli una foto del QR',file),field('Tessera',code),
     button('Cerca',()=>run(lookup)),message,info);
   code.oninput=()=>info.replaceChildren();
-  run(async()=>summary(await query({operation:'info'})));
+  run(async()=>{
+    const result=await query({operation:'info'});
+    if(!result){area.textContent='Programma non attivo.';return;}
+    await summary(result);
+    if(order){code.value=order.card_id;await lookup();}
+  });
 }

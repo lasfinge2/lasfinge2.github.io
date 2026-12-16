@@ -364,7 +364,11 @@ function exchange(){
 }
 function render(){
   syncControls();
-  const views={orders:()=>orders(workspace,rpc),cards:()=>cards(workspace,rpc),stats:()=>statistics(workspace,rpc,data),dashboard,prices,calendar,products,categories,offers,hours,shop,preview,history,files:exchange};
+  const views={orders:()=>orders(workspace,rpc,row=>{
+    view='cards';
+    document.querySelectorAll('[data-view]').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+    cards(workspace,rpc,row);
+  }),cards:()=>cards(workspace,rpc),stats:()=>statistics(workspace,rpc,data),dashboard,prices,calendar,products,categories,offers,hours,shop,preview,history,files:exchange};
   document.querySelectorAll('nav button').forEach(button=>{
     if(button.dataset.view===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });

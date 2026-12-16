@@ -8,7 +8,7 @@ La CSP vieta script e stili inline, plug-in e invii dei form. La build autorizza
 
 ## Moduli opzionali
 
-I privilegi di gestione ordini e tessere sono indipendenti per gli editor. Un segreto lato server protegge le RPC dei moduli pubblici, oltre a quote e validazione. Non sostituisce MFA per lo staff. Un QR è un titolo di lettura del saldo. Un clic o una richiesta pendente non provano una vendita. Consultare [contratti e confini](docs/ARCHITETTURA.md) e [recupero account e rotazione](docs/OPERAZIONI.md).
+I privilegi di gestione ordini e tessere sono indipendenti per gli editor. Un segreto lato server protegge le RPC dei moduli pubblici, oltre a quote e validazione. Non sostituisce MFA per lo staff. Il QR identifica la tessera. Il saldo cliente richiede il codice privato di recupero o il suo cookie HttpOnly. [Dettagli della tessera](docs/FEDELTA.md). Un clic o una richiesta pendente non provano una vendita. Consultare [contratti e confini](docs/ARCHITETTURA.md) e [recupero account e rotazione](docs/OPERAZIONI.md).
 
 ## Rischi residui
 

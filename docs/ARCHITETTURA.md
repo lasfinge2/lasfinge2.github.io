@@ -31,16 +31,16 @@ POST JSON su /rest/v1/rpc/NOME con chiave pubblicabile. Per le funzioni del pers
 | admin_history(), admin_history_snapshot(revision) | Storico autorizzato e fotografia di una versione. Il recupero crea una nuova pubblicazione. |
 | admin_metrics() | Ultimi 30 giorni per ora locale, evento e prodotto oppure offerta. |
 | admin_orders(target,previous,state) | Senza argomenti legge la lista operativa. Con tre argomenti cambia lo stato se quello precedente coincide. Owner o manage_orders. |
-| admin_card(operation,token,purchase) | info, issue, lookup, stamp e redeem. Owner o manage_cards. Riferimento univoco per tipo di operazione. |
-| collect_metrics, module_request, register_order | Ruolo anon della Function con segreto aggiuntivo obbligatorio. Le chiavi pubblicabili da sole non bastano. |
+| admin_card | info, lookup, stamp e redeem con owner o manage_cards. configure e reverse riservati al titolare. Riferimento univoco per tipo di operazione. |
+| collect_metrics, module_request, register_order, loyalty_access | Ruolo anon della Function con segreto aggiuntivo obbligatorio. Le chiavi pubblicabili da sole non bastano. |
 
-Le tre rotte applicative richiedono POST JSON dalla stessa origine. Nessun cookie, risposte no-store, nessun accesso cross-origin concesso. Limiti per indirizzo trasformato con HMAC orario, senza salvare l'IP in PostgreSQL. Origin limita i browser, l'autorizzazione è separata. Quote condivise per utenti sotto lo stesso NAT. Gli eventi statistici sono stime manipolabili.
+Le tre rotte applicative richiedono POST JSON dalla stessa origine. Cookie privato solo per la tessera, risposte no-store, nessun accesso cross-origin concesso. Limiti per indirizzo trasformato con HMAC orario, senza salvare l'IP in PostgreSQL. Origin limita i browser, l'autorizzazione è separata. Quote condivise per utenti sotto lo stesso NAT. Gli eventi statistici sono stime manipolabili.
 
 | Rotta | Input e comportamento |
 |---|---|
 | /api/metrics | Fino a 20 coppie kind,id per lotto, 3000 byte e 360 eventi/ora. Scarta campi aggiuntivi e ID estranei. Risposta 204 anche se il budget è esaurito. |
-| /api/orders | UUID v4, revision, items con id/person/quantity/options, zone o null e amount in centesimi. 24 kB, 50 righe, 20 tentativi/ora. Il server ricostruisce le scelte, verifica disponibilità e ricalcola. Il DB ricontrolla revisione e freschezza. |
-| /api/card | Solo token UUID v4, 128 byte e 60 tentativi/ora. Ritorna stamps e threshold. Il QR contiene il link con UUID nel frammento. Chi lo possiede vede il saldo. |
+| /api/orders | UUID v4, revision, items con id/person/quantity/options, zone o null, loyalty facoltativo e amount in centesimi. 24 kB, 50 righe, 20 tentativi/ora. Il server ricostruisce le scelte, verifica disponibilità e ricalcola. Il DB ricontrolla revisione e freschezza. |
+| /api/card | create, recover, rules, read, save, forget. 512 byte, lettura tramite cookie privato. [Limiti e condizioni](FEDELTA.md). |
 
 ## Dati e invarianti
 

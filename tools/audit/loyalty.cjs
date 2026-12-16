@@ -51,8 +51,25 @@ const {chromium,devices}=require('playwright-core');
    online=false;
    await page.locator('#refresh').click();
    await page.getByText(/Servizio non disponibile/).waitFor();
+
+ await ctx.addInitScript(()=>{
+   if(location.pathname!=='/admin/scanner/')return;
+   Object.defineProperty(window,'opener',{value:{location:{pathname:'/admin/'},postMessage:msg=>window.scanned=msg.card}});
+   window.close=()=>{};
+   navigator.mediaDevices.getUserMedia=async ()=>{
+     const {draw}=await import('/assets/js/qr.mjs');
+     const c=document.createElement('canvas');
+     const stream=()=>c.captureStream(10);
+     await draw(c,'11111111-2222-4333-8444-555555555555');
+     const live=stream();
+     setInterval(()=>c.getContext('2d').drawImage(c,0,0),100);
+     return live;
+   };
+ });
+ await page.goto(base+'admin/scanner/');
+ await page.waitForFunction(()=>window.scanned==='11111111-2222-4333-8444-555555555555',null,{timeout:5000});
    assert.deepEqual(errors,[]);
-   console.log(name+' emulato in Chromium: creazione, QR da foto, salvataggio, recupero e indisponibilità.');
+   console.log(name+' emulato in Chromium: creazione, QR da foto e video sintetico, salvataggio, recupero e indisponibilità.');
   }finally{await browser.close();}
  }
 })().catch(err=>{console.error(err);process.exitCode=1;});

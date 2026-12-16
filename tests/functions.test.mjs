@@ -48,7 +48,8 @@ test('Tessera: cookie privato, hash separato, rate limit e pagina scanner isolat
   const cookie=created.headers.get('set-cookie');
   assert.match(cookie,/Secure; HttpOnly; SameSite=Strict; Max-Age=15552000/);
   const digest=payload.digest_hex;
-  assert.equal((await call('read')).status,401);
+  assert.equal((await call('read')).status,200);
+  assert.equal(payload.operation,'rules');
   assert.equal((await call('read',undefined,cookie)).status,200);
   assert.equal(payload.digest_hex,digest);
   limited=true;

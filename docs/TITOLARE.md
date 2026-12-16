@@ -31,7 +31,7 @@ Imposta i giorni e le fasce di Roma. Usa **Solo oggi** o **Sette giorni** per se
 
 - **Statistiche** conta aperture, prodotti visti, carrelli iniziati e clic. Una stessa persona può visitare più volte.
 - **Ordini** mostra le richieste registrate. Aggiorna la lista e confronta riferimento, totale, note, bibita, orario e recapito con il messaggio ricevuto. Solo dopo il tuo riscontro passa a **Confermato**. Prosegui con **In preparazione**, **Pronto**, eventualmente **In consegna**, infine **Completato**. Annulla richieste errate o mai ricevute. Controlla sempre anche WhatsApp per gli ordini senza riferimento.
-- **Tessere** permette di creare una tessera vuota. Fai inquadrare al cliente il QR e chiedigli di salvare il link privatamente. Per aggiungere un timbro fotografa il QR o incolla il codice. Usa un riferimento univoco della ricevuta, ad esempio data-cassa-numero, senza dati del cliente. Alla soglia approvata usa **Riscatta premio**. Dopo un'interruzione controlla i movimenti prima di riprovare. Continua ad accettare la tessera cartacea.
+- **Tessere** · Consulta la [guida della tessera](FEDELTA.md) per creazione, pagamenti, premi e storni.
 
 ## Se qualcosa va storto
 
