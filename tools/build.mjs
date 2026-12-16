@@ -22,15 +22,15 @@ const variants=(await readdir(new URL('img/',root)))
   .filter(name=>/-(?:480|768)\.webp$/.test(name)&&images.includes('img/'+name.replace(/-\d+\.webp$/,'.webp')))
   .map(name=>'img/'+name);
 const fonts=['montserrat-latin-400-normal.woff2','montserrat-latin-700-normal.woff2','montserrat-latin-800-normal.woff2'].map(n=>'fonts/'+n);
-const files=['_headers','index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
-  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs','assets/js/backend.mjs',
+const files=['_routes.json','_headers','index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
+  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs','assets/js/backend.mjs','assets/js/metrics.mjs','admin/stats.mjs',
   'admin/index.html','admin/admin.css','admin/admin.mjs','admin/auth.mjs',
-  'data/menu.json','data/settings.json','data/opening-hours.json','data/offers.json',...images,...variants,...fonts];
+  'data/menu.json','data/settings.json','data/opening-hours.json',...images,...variants,...fonts];
 try{await stat(out);throw new Error('La cartella dist esiste già. Rimuovi la copia generata prima di una nuova build.');}
 catch(error){if(error.code!=='ENOENT')throw error;}
 const revision=createHash('sha256');
 for(const file of files)revision.update(await readFile(new URL(file,root)));
-revision.update(configText);
+revision.update(configText+(process.env.SFINGE_METRICS||''));
 const stamp=revision.digest('hex').slice(0,14);
 const escape=s=>s.replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[v]);
 const canonical=new URL(process.env.SFINGE_SITE_URL||data.settings.canonical);
@@ -47,7 +47,10 @@ for(const file of files){
     const source=await readFile(new URL(file,root),'utf8');
     const original='https://lasfinge2.github.io/';
     const content=source.replace(/https:\/\/lasfinge2\.github\.io\/(?:img\/hero\.webp)?/g,match=>escape(match===original?canonical.href:image));
-    const rendered=config&&file.endsWith('.html')?content.replace("connect-src 'self';","connect-src 'self' "+config.apiUrl+";"):content;
+    let rendered=config&&file.endsWith('.html')?content.replace("connect-src 'self';","connect-src 'self' "+config.apiUrl+";"):content;
+    if(file==='index.html'&&process.env.SFINGE_METRICS==='true'){
+      rendered=rendered.replace('</head>','<meta name="aggregate-metrics" content="enabled"></head>');
+    }
     await writeFile(destination,rendered);
   }else await cp(new URL(file,root),destination);
 }

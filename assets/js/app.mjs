@@ -1,3 +1,4 @@
+import {track,startMetrics,observeItems} from './metrics.mjs';
 import {catalogTime,prepareMenu,activeOffers,configurations,money,opening,rome,validate} from './core.mjs';
 import {byId,el,notice,picture} from './dom.mjs';
 import {createCart} from './cart.mjs';
@@ -160,10 +161,24 @@ function item(product,card=false){
     'Allergeni verificati: '+product.allergens.join(', '):'Allergeni dichiarati dal negozio: nessuno'});
   const action=el('div',{class:'menu-control','data-product':product.id});
   updateAction(action,product);
-  const figure=product.image?picture(product.image,'Illustrazione di '+product.name):null;
+  const recommended={'pizze-margherita':'img/margherita.webp','kebab-kebab':'img/kebab.webp','menu-studenti':'img/combo.webp'};
+  const photo=product.image||(card&&recommended[product.id]);
+  const figure=photo?picture(photo,'Immagine indicativa · '+product.name):null;
   if(card||figure)return el('article',{class:'card'},figure,title,description,allergens,el('p',{class:'price',text:price}),action);
   return el('article',{class:'menu-item'},el('div',{},title,description,allergens),
     el('div',{class:'item-action'},el('span',{class:'price',text:price}),action));
+}
+function selectOffer(offer){
+  track('offer',offer.id);
+  if(offer.type==='delivery'){byId('contatti').scrollIntoView();return;}
+  const ids=new Set([...offer.products,...offer.bundle.map(item=>item.productId)]);
+  const targets=data.menu.products.filter(p=>p.available&&(offer.productScope==='all'||ids.has(p.id)||offer.category===p.category));
+  if(!targets.length)return;
+  search.value='';
+  browse();
+  const first=catalog.querySelector('[data-product="'+targets[0].id+'"]');
+  first?.closest('article').scrollIntoView({block:'center'});
+  first?.querySelector('button')?.focus({preventScroll:true});
 }
 function offersUI(){
   const eligible=(p)=>p.available&&p.priceCents!==null;
@@ -176,6 +191,7 @@ function offersUI(){
     return data.menu.products.some(p=>eligible(p)&&(o.type!=='fixed'||o.value<p.priceCents)&&
       (o.productScope==='all'||o.products.includes(p.id)||o.category===p.category));
   });
+  byId('offers').hidden=!active.length||!!search.value.trim();
   const fingerprint=active.map(o=>o.id).join(',')+':'+JSON.stringify(active);
   if(lastOffers===fingerprint)return;
   lastOffers=fingerprint;
@@ -191,30 +207,34 @@ function offersUI(){
     return el('article',{class:'offer-card'},picture(o.image,o.name),el('h3',{text:o.name}),el('p',{text:o.description}),
       el('p',{class:'price'},original!==null&&promotional!==null&&promotional<original
         ?[el('del',{text:money(original)}),' ',money(promotional)]:value),
-      o.conditions?el('p',{text:o.conditions}):null);
+      o.minimumCents?el('p',{text:'Spesa minima '+money(o.minimumCents)}):null,
+      o.bundle.length?el('p',{text:o.bundle.map(entry=>entry.quantity+' × '+data.menu.products.find(p=>p.id===entry.productId).name).join(' · ')}):null,
+      o.conditions?el('p',{text:o.conditions}):null,
+      el('button',{type:'button',onclick:()=>selectOffer(o)},o.type==='delivery'?'Vedi le zone':'Vai ai prodotti'));
   }));
-  if(!active.length)target.append(el('p',{class:'subtle',text:data.offline?'Offerte da verificare con il negozio.':'Nessuna promozione attiva al momento.'}));
+
 }
 function browse(){
   const query=normalize(search.value.trim());
   const sections=[];
   const nav=[];
   let matches=0;
-  byId('offers').hidden=Boolean(query);
+  offersUI();
   byId('recommended').hidden=Boolean(query)||!data.settings.recommended.length;
   if(!query){
     const recommended=data.settings.recommended.map(id=>data.menu.products.find(p=>p.id===id)).filter(p=>p?.available);
     byId('recommended-list').replaceChildren(...recommended.map(p=>item(p,true)));
     byId('recommended').hidden=!recommended.length;
     if(!byId('recommended').hidden)nav.push(['recommended','Consigliati']);
-    nav.push(['offers','Offerte']);
+    if(!byId('offers').hidden)nav.push(['offers','Offerte']);
   }
   for(const category of data.menu.categories){
     const list=data.menu.products.filter(p=>p.category===category.id&&
       (!query||normalize([p.name,category.name,p.description,...p.ingredients].join(' ')).includes(query)));
     if(!list.length)continue;
     matches+=list.length;
-    nav.push([category.id,category.name]);
+    if(category.id==='studenti')nav.unshift([category.id,category.name]);
+    else nav.push([category.id,category.name]);
     const image=!query&&category.image?picture(category.image,category.name,'category-image'+(category.compact?' compact':'')):null;
     const container=category.id==='menu-tacos'?el('div',{class:'cards'},list.map(p=>item(p,true))):el('div',{},list.map(p=>item(p)));
     sections.push(el('section',{id:category.id,'aria-labelledby':'title-'+category.id},
@@ -222,9 +242,10 @@ function browse(){
   }
   catalog.replaceChildren(...sections);
   if(query&&!matches)catalog.append(el('p',{class:'notice',text:'Nessun prodotto corrisponde alla ricerca.'}));
-  if(!query)nav.push(['allergeni','Allergeni'],['contatti','Contatti']);
+  if(!query)nav.push(['fedelta','Fedeltà'],['allergeni','Allergeni'],['contatti','Contatti']);
   categoryNav.replaceChildren(...nav.map(([key,label])=>el('a',{href:'#'+key,'data-section':key,text:label})));
-  sectionNodes=nav.map(([key])=>byId(key)).filter(Boolean);
+  sectionNodes=nav.map(([key])=>byId(key)).filter(Boolean).sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+  observeItems();
   byId('search-status').textContent=query?matches+' risultati':'';
   highlight();
 }
@@ -249,11 +270,12 @@ function contact(){
   const hours=data.hours.week.every(day=>JSON.stringify(day)===standard)?
     [el('p',{text:'Tutti i giorni '+slots(data.hours.week[0])})]:
     data.hours.week.map((day,i)=>el('p',{text:days[i]+' '+slots(day)}));
+  byId('paper-loyalty').textContent=s.loyalty||'Chiedi in negozio come funziona la tessera cartacea.';
   const contact=byId('contacts');
   contact.replaceChildren(el('p',{text:s.address+', '+s.city}),el('p',{},el('a',{href:'tel:'+s.phone,text:s.phoneDisplay}),' · ',el('a',{href:whatsapp,text:s.whatsappDisplay})),...hours,
     ...Object.entries(data.hours.exceptions).map(([d,value])=>el('p',{text:d.split('-').reverse().join('/')+' · '+slots(value)})),
     ...(s.deliveryPaused?[el('p',{text:'Consegne sospese · Ritiro in negozio disponibile'})]:s.delivery.map(z=>el('p',{text:z.label+' '+money(z.cents)+(z.confirmed?'':' · consegna da confermare')}))),
-    ...(s.loyalty?[el('div',{},el('h3',{text:'Tessera fedeltà cartacea'}),el('p',{text:s.loyalty}))]:[]),
+
     ...(s.googleReviews?[el('p',{},el('a',{href:s.googleReviews,text:'Recensioni su Google'}))]:[]),
     ...s.social.map(link=>el('p',{},el('a',{href:link.url,text:link.name}))));
   byId('privacy-contact').textContent=s.privacyContact||'';
@@ -282,6 +304,7 @@ async function refreshOnline(){
   }finally{refreshing=false;}
 }
 async function main(){
+  startMetrics();
   data=await fetchCatalog();
   cart=createCart(data,fetchCatalog,replaceData);
   byId('cart').addEventListener('close',syncMenu);
@@ -307,7 +330,7 @@ async function main(){
     data={...data,offline:true,offers:[]};cart.useData(data);replaceData(data);
   });
   window.addEventListener('online',refreshOnline);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOnline();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!data.receivedAt||performance.now()-data.receivedAt>30000))refreshOnline();});
   setInterval(()=>{if(!document.hidden)refreshOnline();},60000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }

@@ -34,7 +34,7 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
       create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
       insert into auth.users values('${admin}'),('${client}'),('${second}');
     `);
-    for(const file of ['20261215234500_catalog.sql','20261215234600_seed_initial_catalog.sql','20261216010000_operations.sql']){
+    for(const file of ['20261215234500_catalog.sql','20261215234600_seed_initial_catalog.sql','20261216010000_operations.sql','20261216020000_metrics.sql']){
       await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
     }
     await db.query("insert into catalog.admin_profiles(user_id,role) values ($1,'owner'),($2,'editor')",[admin,second]);
@@ -44,10 +44,18 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
       await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify(sub?{sub,aal,exp}:{})]);
       await db.exec('set role '+name);
     }
+    const secret='x'.repeat(48);
+    await db.query("update catalog.module_config set metrics=true,edge_hash=sha256(convert_to($1,'UTF8'))",[secret]);
+    const collect=key=>db.query('select public.collect_metrics($1,$2,$3)',[key,'0'.repeat(64),JSON.stringify([
+      {kind:'visit'},{kind:'view',id:'tacos-m'},{kind:'view',id:'unknown'},{kind:'name',id:'invalid'}
+    ])]);
     const show=()=>one('select public.get_public_catalog() as value');
     const get=()=>one('select public.admin_get_catalog() as value');
     const save=(value,head,draft,publish)=>one('select public.admin_save_catalog($1,$2,$3,$4) as value',[JSON.stringify(value),head,draft,publish]);
     await role('anon');
+    await assert.rejects(collect('bad'),e=>e.code==='42501');
+    await collect(secret);
+    await assert.rejects(db.exec('select public.admin_metrics()'),e=>e.code==='42501');
     const live=await show();
     validate(live);
     assert.equal(live.menu.products.length,original.menu.products.length);
@@ -73,6 +81,8 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     await assert.rejects(save(fixture(),live.revision,null,true),e=>e.code==='42501');
 
     await role('authenticated',admin);
+    const metrics=await one('select public.admin_metrics() as value');
+    assert.equal(metrics.rows.length,2);
     const invalid=fixture();invalid.menu.products[0].priceCents=-1;
     await assert.rejects(save(invalid,live.revision,null,true),e=>e.code==='22023');
     invalid.menu.products[0].priceCents=400;invalid.offers[0].products=['missing-product'];

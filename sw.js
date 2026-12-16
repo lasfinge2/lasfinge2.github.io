@@ -2,11 +2,11 @@ const VERSION='lasfinge2-v2-branch-1';
 const local=path=>new URL(path,self.registration.scope).href;
 const shell=[
   './','index.html','assets/css/site.css','assets/js/app.mjs','assets/js/core.mjs',
-  'assets/js/backend.mjs','assets/js/cart.mjs','assets/js/dom.mjs','manifest.json','img/logo.webp','img/qr-whatsapp.png',
+  'assets/js/metrics.mjs','assets/js/backend.mjs','assets/js/cart.mjs','assets/js/dom.mjs','manifest.json','img/logo.webp','img/qr-whatsapp.png',
   'img/icon-192.png','img/icon-512.png','fonts/montserrat-latin-400-normal.woff2',
   'fonts/montserrat-latin-700-normal.woff2','fonts/montserrat-latin-800-normal.woff2'
 ];
-const data=['menu','offers','settings','opening-hours'].map(name=>'data/'+name+'.json');
+const data=['menu','settings','opening-hours'].map(name=>'data/'+name+'.json');
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(VERSION);
   await cache.addAll([...shell,...data].map(path=>new Request(local(path),{cache:'reload'})));

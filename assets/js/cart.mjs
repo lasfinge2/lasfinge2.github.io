@@ -1,3 +1,4 @@
+import {track} from './metrics.mjs';
 import {catalogTime,LIMIT,money,configurations,hydrate,opening,quote} from './core.mjs';
 import {byId,el,notice} from './dom.mjs';
 
@@ -32,6 +33,8 @@ export function createCart(initial,readFresh,changed){
       el('dt',{text:label,class:i===4?'total':null}),
       el('dd',{text:money(value),class:i===4?'total':null})
     ]),...total.discounts.flatMap(d=>[el('dt',{text:d.name}),el('dd',{text:money(-d.cents)})]));
+    const count=rows.reduce((sum,row)=>sum+row.quantity,0);
+    byId('cart-launch').textContent='Il tuo ordine · '+count+(count?' · '+(total.partial?'≈ ':'')+money(total.total):'');
     return total;
   }
   function showPeople(){
@@ -65,7 +68,7 @@ export function createCart(initial,readFresh,changed){
     const busy=rows.some(r=>!r.available||r.review||r.optionsChanged);
     send.disabled=working||!online||!rows.length||busy;
     byId('clear-cart').disabled=!rows.length;
-    byId('cart-launch').textContent='Il tuo ordine · '+rows.reduce((n,r)=>n+r.quantity,0);
+
     out.replaceChildren();
     if(!rows.length)out.append(el('p',{class:'subtle',text:'Il carrello è vuoto.'}));
     names.forEach((_,person)=>{
@@ -99,6 +102,7 @@ export function createCart(initial,readFresh,changed){
   function add(product,options={}, drink=''){
     const config=configurations(product,options,data.menu.products);
     if(!product.available||!config.complete||rows.reduce((sum,r)=>sum+r.quantity,0)>=500)return false;
+    const first=!rows.length;
     const existing=rows.find(r=>r.id===product.id&&r.person===selected&&r.drink===drink&&!r.notes&&r.available&&
       JSON.stringify(r.options)===JSON.stringify(config));
     if(existing){
@@ -109,6 +113,8 @@ export function createCart(initial,readFresh,changed){
       const [row]=hydrate([{id:product.id,person:selected,quantity:1,options,seen:product.priceCents}],data.menu.products);
       rows.push({...row,notes:'',drink});
     }
+    if(first)track('cart');
+    track('add',product.id);
     persist();render();notice(feedback);
 
     return true;
@@ -241,6 +247,7 @@ export function createCart(initial,readFresh,changed){
       const url=new URL('https://wa.me/'+data.settings.whatsapp);
       url.searchParams.set('text',lines.join('\n'));
       notice(feedback,'Riepilogo pronto per WhatsApp. Il carrello resta disponibile.');
+      track('whatsapp');
       location.assign(url.href);
     }catch(error){notice(feedback,error.message||'Verifica dei dati non riuscita. Riprova.');}
     finally{working=false;render();}
