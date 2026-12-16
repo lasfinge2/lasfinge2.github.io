@@ -1,5 +1,7 @@
 # Configurazione e pubblicazione di La Sfinge 2
 
+**Solo per una nuova installazione.** Per il progetto esistente seguire [la procedura incrementale V3](docs/OPERAZIONI.md). Non ripetere il seed. La guida operativa V3 prevale sulle istruzioni storiche di hosting.
+
 ## Configura il progetto Supabase
 
 1. Crea un progetto Supabase Free. Per un ambiente di verifica, usa un progetto separato con gli stessi criteri. Scegli una regione europea adatta alla sede e conserva la credenziale PostgreSQL nel tuo gestore di password.

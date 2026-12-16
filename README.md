@@ -1,12 +1,16 @@
 # La Sfinge 2
 
+**V3 in revisione** · Cloudflare Pages, Supabase e GitHub Actions. Nessun rilascio automatico. I moduli aggiuntivi sono spenti.
+
+[Guida negozio](docs/TITOLARE.md) · [Architettura, database e API](docs/ARCHITETTURA.md) · [Rilascio e ripristino](docs/OPERAZIONI.md) · [Sicurezza](SECURITY.md) · [Novità](CHANGELOG.md) · [Portfolio IT/EN](docs/PORTFOLIO.md)
+
 Menù statico di La Sfinge 2, Via Roma 7/A, Lanzo Torinese. L’app usa HTML, CSS e JavaScript nativi e non richiede un account cliente. WhatsApp apre un riepilogo che il cliente può controllare e inviare.
 
 ## Avvio in locale
 
 Servono Node.js 22 e Python 3. Esegui `npm ci`, `npm run lint`, `npm test` e `npm run build`. Avvia `npm run dev` per servire la cartella generata. Apri il sito su `http://127.0.0.1:8000/` e il pannello su `http://127.0.0.1:8000/admin/`. Per una nuova build, sposta o rimuovi il precedente artefatto `dist`.
 
-I quattro JSON in `data/` sono il catalogo iniziale e la copia di emergenza. La seconda migrazione carica i 102 prodotti, le categorie, le impostazioni, gli orari e le offerte iniziali. PostgreSQL diventa la fonte del catalogo pubblico. [Configurazione Supabase, primo accesso, pubblicazione e ripristino](SUPABASE.md).
+La copia di emergenza usa tre JSON in `data/` ed esclude le offerte. La seconda migrazione carica i 102 prodotti, le categorie, le impostazioni, gli orari e le offerte iniziali. PostgreSQL diventa la fonte del catalogo pubblico. [Configurazione Supabase, primo accesso, pubblicazione e ripristino](SUPABASE.md).
 
 ## Gestione dal pannello
 
@@ -21,7 +25,7 @@ Scrivi i prezzi in euro, per esempio 6,50. Un prezzo vuoto richiede conferma del
 
 Date e fasce delle offerte seguono l’ora di Roma, con inizio incluso e fine esclusa. Le fasce che attraversano mezzanotte usano il giorno d’inizio. Per un combinato aggiungi prodotti e quantità prima di impostare lo sconto. La consegna gratuita si applica alle zone verificate. Gli sconti interessano il prezzo base, esclusi i supplementi. Una priorità maggiore passa per prima e la cumulabilità richiede l’autorizzazione reciproca. Il costo iniziale è 2,00 € a Lanzo e 3,00 € indicativi fuori Lanzo.
 
-Per gli orari, inserisci fasce separate come `10:30-15:00, 17:00-24:00`. Un giorno senza fasce è chiuso. Le eccezioni sostituiscono il programma ordinario e una chiusura straordinaria interrompe anche un’eventuale fascia ereditata dal giorno precedente.
+Per gli orari, inserisci fasce separate come `11:00-15:00, 17:00-23:00`. Un giorno senza fasce è chiuso. Le eccezioni sostituiscono il programma ordinario e una chiusura straordinaria interrompe anche un’eventuale fascia ereditata dal giorno precedente.
 
 ## Privacy e limiti
 
