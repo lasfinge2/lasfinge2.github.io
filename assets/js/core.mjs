@@ -173,7 +173,7 @@ export function quote(lines,offers,zone=null,now=new Date()){
     if(discount)discounts.push({id:o.id,name:o.name,cents:discount});
   }
   const discount=discounts.reduce((s,o)=>s+o.cents,0);
-  return {subtotal,supplements,delivery,discount,discounts,total:subtotal+supplements+delivery-discount,
+  return {subtotal,supplements,delivery,discount,discounts,merchandise:subtotal+supplements-discount+deliveryDiscount,total:subtotal+supplements+delivery-discount,
     partial:units.some(u=>u.price===null)||Boolean(zone&&!zone.confirmed)};
 }
 

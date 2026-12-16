@@ -49,7 +49,7 @@ const {join}=require('node:path');
       assert.equal(route.request().headers().authorization,'Bearer '+session('aal2').access_token);
       if(path.endsWith('/admin_get_catalog'))return route.fulfill({json:state});
       if(path.endsWith('/admin_orders'))return route.fulfill({json:{confirmed:0,rows:[{id:'test-1',total:500,items:['P1 · 1 × Pizza'],mode:'Ritiro',status:'In attesa',created_at:new Date().toISOString()}]}});
-      if(path.endsWith('/admin_card'))return route.fulfill({json:{threshold:5}});
+      if(path.endsWith('/admin_card'))return route.fulfill({json:{threshold:10,owner:true,minimum:500,prizes:['Tacos L'],created:0,regular:0,awarded:0,redeemed:0}});
       if(path.endsWith('/admin_metrics'))return route.fulfill({json:{enabled:true,rows:[{event:'visit',hour:'2026-12-16 13',target:'',hits:1}]}});
       if(path.endsWith('/admin_history'))return route.fulfill({json:[
         {action:'publish',actor:user.id,at:'2026-01-01T19:00:00Z',revision_id:state.published}

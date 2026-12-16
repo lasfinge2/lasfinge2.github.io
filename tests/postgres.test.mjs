@@ -164,5 +164,75 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     assert.deepEqual(await request('card',id),{stamps:0,threshold:2});
     for(let i=1;i<20;i++)await request('orders',client);
     assert.equal(await request('orders',client),null);
+    await db.exec('reset role');
+    await db.exec(await readFile(new URL('../supabase/migrations/20261216040000_loyalty.sql',import.meta.url),'utf8'));
+    await db.exec('update catalog.module_config set reward_threshold=10');
+    const access=(op,hash='2'.repeat(64))=>one('select public.loyalty_access($1,$2,$3,$4) as value',[secret,'b'.repeat(64),op,hash]);
+    await role('anon');
+    const cardId=(await access('create')).id;
+    assert.equal((await access('read')).id,cardId);
+    assert.equal(await access('read','3'.repeat(64)),null);
+    assert.equal(await request('card',cardId),null);
+    for(const n of ['3','4','5'])await access('create',n.repeat(64));
+    assert.equal((await access('create','6'.repeat(64))).limited,true);
+    const move=(op,ref,version,amount=550,paid=true,reward=null,undo=null)=>one(
+      'select public.admin_card($1,$2,$3,$4,$5,$6,$7,$8,$9) as value',[op,cardId,ref,amount,paid,reward,version,undo,'errore test']);
+    const stamp=(n,amount,paid)=>move('stamp','TEST-'+n,n-1,amount,paid);
+    const redeem=(n,reward='Panino kebab')=>move('redeem','RISC-'+n,n,null,false,reward);
+    await assert.rejects(stamp(1),e=>e.code==='42501');
+    await assert.rejects(db.exec('update catalog.cards set stamps=3'),e=>e.code==='42501');
+    await role('authenticated',second);
+    await assert.rejects(stamp(1),e=>e.code==='42501');
+    await role('authenticated',admin,'aal1');
+    await assert.rejects(stamp(1),e=>e.code==='42501');
+    await role('authenticated',admin);
+    for(const cents of [499,500])await assert.rejects(stamp(1,cents));
+    await assert.rejects(stamp(1,550,false));
+    assert.equal((await stamp(1,550)).stamps,1);
+    await assert.rejects(move('stamp','test-1',1),e=>e.code==='23505');
+    assert.equal((await stamp(2,2000)).stamps,2);
+    for(let i=3;i<=9;i++)await stamp(i);
+    await assert.rejects(redeem(9));
+    assert.equal((await stamp(10)).stamps,10);
+    await assert.rejects(redeem(10,'Altro'));
+    assert.equal((await redeem(10)).stamps,0);
+    await assert.rejects(redeem(10));
+    for(let i=12;i<=32;i++)await stamp(i);
+    assert.equal((await redeem(32,'Arrotolato kebab')).stamps,11);
+    await assert.rejects(move('redeem','RISC-32',33,null,false,'Tacos L'),e=>e.code==='23505');
+    const redeemed=await redeem(33,'Tacos L');
+    assert.equal(redeemed.stamps,1);
+    const seq=redeemed.history[0].seq;
+    assert.equal((await move('reverse',null,34,null,false,null,seq)).stamps,11);
+    await assert.rejects(move('reverse',null,35,null,false,null,seq));
+    await advance('Confermato','Annullato');
+    await assert.rejects(move('stamp',client,35));
+    await role('anon');
+    const order=crypto.randomUUID();
+    await db.query("select public.register_order($1,$2,$3,$4,750,'Consegna',now(),550,$5)",[secret,order,recovered.revision,JSON.stringify(['1 x Test']),cardId]);
+    await role('authenticated',admin);
+    await assert.rejects(move('stamp',order,35));
+    const steps=['In attesa','Confermato','In preparazione','Pronto','In consegna','Completato'];
+    for(let j=1;j<steps.length;j++)await db.query('select public.admin_orders($1,$2,$3)',[order,steps[j-1],steps[j]]);
+    await assert.rejects(move('stamp',order,35,750));
+    assert.equal((await move('stamp',order,35)).stamps,12);
+    await assert.rejects(move('stamp',order,36),e=>e.code==='23505');
+    const info=await card('info');
+    assert.equal(info.regular,2); // Includes the pre-migration card.
+    assert.equal(info.redeemed,3);
+    const conditions={minimum:600,threshold:8,prizes:['Prova']};
+    assert.equal((await one("select public.admin_card('configure',conditions=>$1) as value",[JSON.stringify(conditions)])).threshold,8);
+    await role('anon');
+    const publicView=await access('read');
+    assert.equal(publicView.stamps,12);
+    assert.ok(publicView.history.every(h=>!('actor' in h||'receipt' in h)));
+    await db.exec('reset role');
+    const snapshot=await db.dumpDataDir();
+    const restoredDb=new PGlite({loadDataDir:snapshot});
+    try{
+      for(const sql of ['select * from catalog.cards order by id','select * from catalog.module_log order by seq']){
+        assert.deepEqual((await restoredDb.query(sql)).rows,(await db.query(sql)).rows);
+      }
+    }finally{await restoredDb.close();}
   }finally{await db.close();}
 });

@@ -25,3 +25,36 @@ test('Moduli inattivi senza consenso esplicito',async()=>{
     assert.equal((await moduleRequest({params:{kind},env:{}})).status,404);
   }
 });
+import {onRequest as loyalty} from '../functions/api/card.js';
+import {onRequest as scanner} from '../functions/admin/scanner/index.js';
+test('Tessera: cookie privato, hash separato, rate limit e pagina scanner isolata',async t=>{
+  const env={SFINGE_CARD:'true',EDGE_SECRET:crypto.randomUUID(),SFINGE_SUPABASE_URL:'https://test.invalid',
+    SFINGE_SUPABASE_PUBLISHABLE_KEY:'test',ASSETS:{fetch:async()=>new Response('test',{headers:{'Permissions-Policy':'camera=()'}})}};
+  let payload,limited=false;
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    payload=JSON.parse(opts.body);
+    return Response.json(limited?{limited:true}:{stamps:0});
+  });
+  const call=(action,origin='https://test.invalid',cookie='')=>{
+    const body=JSON.stringify({action,remember:true});
+    return loyalty({env,request:new Request('https://test.invalid/api/card',{method:'POST',headers:{Origin:origin,
+      'CF-Connecting-IP':'127.0.0.1','Content-Type':'application/json','Content-Length':String(body.length),Cookie:cookie},body})});
+  };
+  assert.equal((await call('create','https://other.invalid')).status,403);
+  const created=await call('create'),{recovery}=await created.json();
+  assert.match(recovery,/^[a-f0-9]{40}$/);
+  assert.match(payload.digest_hex,/^[a-f0-9]{64}$/);
+  assert.ok(!JSON.stringify(payload).includes(recovery));
+  const cookie=created.headers.get('set-cookie');
+  assert.match(cookie,/Secure; HttpOnly; SameSite=Strict; Max-Age=15552000/);
+  const digest=payload.digest_hex;
+  assert.equal((await call('read')).status,401);
+  assert.equal((await call('read',undefined,cookie)).status,200);
+  assert.equal(payload.digest_hex,digest);
+  limited=true;
+  assert.equal((await call('create')).status,429);
+  for(const path of ['/admin/scanner/','/admin/','/fedelta/','/']){
+    const res=await scanner({env,request:new Request('https://test.invalid'+path)});
+    assert.equal(res.headers.get('Permissions-Policy').includes('camera=(self)'),path==='/admin/scanner/');
+  }
+});

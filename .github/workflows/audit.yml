@@ -18,6 +18,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm ci --prefix tools/audit --ignore-scripts --no-audit --no-fund
       - run: npm run build
+        env:
+          SFINGE_CARD: "true"
       - name: Test del sito locale
         env:
           SFINGE_CHROME: /usr/bin/google-chrome

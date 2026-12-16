@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>La mia tessera · La Sfinge 2</title>
+<link rel="icon" href="/img/favicon.png">
+<link rel="stylesheet" href="card.css">
+<script type="module" src="card.mjs"></script>
+</head>
+<body>
+<header><a href="/">← Menù</a><strong>LA SFINGE 2</strong><img src="/img/logo.webp" alt="" width="58" height="53"></header>
+<main>
+<h1>Tessera fedeltà</h1>
+<p id="message" role="status">Connessione al negozio…</p>
+<section id="welcome" hidden>
+<h2>La tua tessera gratuita</h2>
+<p>Nessuna registrazione, email o numero di telefono. Conserva il codice di recupero in un luogo sicuro. Se lo perdi potresti perdere la tessera e i timbri.</p>
+<button id="create">Crea la mia tessera</button>
+<details><summary>Ho già una tessera</summary>
+<label>Codice privato di recupero<input id="code" type="password" maxlength="60" autocomplete="off" spellcheck="false"></label>
+<button id="recover">Recupera tessera</button></details>
+</section>
+<section id="secret" hidden>
+<h2>Salva il codice privato adesso</h2>
+<p>Viene mostrato una sola volta. Chi lo conosce può accedere alla tessera. Non inviarlo al negozio.</p>
+<code id="recovery"></code><button id="copy">Copia codice privato</button>
+<button id="dismiss" class="outline">L’ho salvato, nascondi</button>
+</section>
+<section id="card" hidden>
+<h2 id="balance"></h2><div id="dots" aria-hidden="true"></div>
+<p id="missing"></p><p id="rewards"></p>
+<canvas id="qr" aria-label="QR personale da mostrare al negozio"></canvas>
+<p>Codice da mostrare alla cassa</p><code id="identifier"></code>
+<button id="save">Salva su questo telefono</button>
+<button id="download" class="outline">Scarica QR</button>
+<button id="refresh" class="outline">Aggiorna saldo</button>
+<p>Il QR identifica la tessera. Per recuperarla su un altro telefono serve il codice privato.</p>
+<h2>Movimenti</h2><ol id="history"></ol>
+<button id="more" class="outline">Movimenti precedenti</button>
+<button id="forget" class="outline">Esci da questo dispositivo</button>
+</section>
+<section id="program" hidden><h2>Come funziona</h2><p id="conditions"></p><ul id="choices"></ul>
+<p>Puoi ritirare il premio subito o più avanti. I timbri extra restano. Supplementi a pagamento esclusi. Il solo ritiro del premio non dà timbri.</p></section>
+<footer>La tessera cartacea resta valida. La tessera digitale usa un cookie di sessione o, se scegli di salvarla, un cookie per 180 giorni. <a href="/#privacy">Privacy</a></footer>
+</main></body></html>

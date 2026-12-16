@@ -53,6 +53,8 @@ test('sconti, priorità, cumulabilità reciproca e prezzi in centesimi',()=>{
   const zone=data.settings.delivery[0];
   const delivery=offer({type:'delivery',minimumCents:1000,products:[]});
   assert.equal(quote(items,[delivery],zone,now).total,1100);
+  assert.equal(quote(items,[delivery],zone,now).merchandise,1100);
+  assert.equal(quote(items,[offer()],zone,now).merchandise,990);
   assert.equal(quote(items,[delivery],data.settings.delivery[1],now).total,1400);
 });
 test('bundle ripetuto e supplementi senza sconti duplicati',()=>{

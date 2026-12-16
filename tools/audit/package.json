@@ -2,7 +2,7 @@
   "name": "sfinge2-qa",
   "private": true,
   "scripts": {
-    "browser": "node browser.cjs && node admin.cjs",
+    "browser": "node browser.cjs && node admin.cjs && node loyalty.cjs",
     "lighthouse": "lighthouse"
   },
   "devDependencies": {

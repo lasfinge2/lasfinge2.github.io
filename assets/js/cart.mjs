@@ -245,7 +245,14 @@ export function createCart(initial,readFresh,changed){
       lines.push('', 'Subtotale prodotti: '+money(total.subtotal),'Supplementi: '+money(total.supplements),
         'Sconti: '+money(total.discount),'Consegna: '+money(total.delivery),
         (total.partial?'Totale indicativo: ':'Totale finale: ')+money(total.total));
-      const reference=await pending(rows,data.revision,z,total);
+      const loyalty=values.get('loyalty')?.trim().toLowerCase()||null;
+      if(loyalty){
+        if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(loyalty)){
+          notice(feedback,'Usa il codice della tessera mostrato sotto il QR. Tieni privato il codice di recupero.');return;
+        }
+        lines.push('Tessera fedeltà · '+loyalty);
+      }
+      const reference=await pending(rows,data.revision,z,total,loyalty);
       if(reference)lines.splice(1,0,'Richiesta da confermare · '+reference);
       const url=new URL('https://wa.me/'+data.settings.whatsapp);
       url.searchParams.set('text',lines.join('\n'));

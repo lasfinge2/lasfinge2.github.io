@@ -31,7 +31,8 @@ export function orders(root,call){
             if(confirm('Ordine '+row.id+' · Passare a «'+state+'»?'))load({target:row.id,previous:row.status,state});
           });
           return el('article',{class:'card'},el('h3',{text:row.mode+' · '+row.status+' · '+money(row.total)}),
-            el('p',{text:date(row.created_at)+' · '+row.id}),el('ul',{},row.items.map(text=>el('li',{text}))),
+            el('p',{text:date(row.created_at)+' · '+row.id}),row.card_id?el('p',{text:'Tessera · '+row.card_id+' · Prodotti netti '+money(row.goods)}):null,
+            el('ul',{},row.items.map(text=>el('li',{text}))),
             next?el('div',{class:'controls'},move(next),move('Annullato')):null);
         }));
     });
@@ -52,50 +53,121 @@ async function decode(file){
   return scan(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height).data;
 }
 
+const field=(name,element)=>el('label',{},name,element);
+const euros=value=>el('input',{type:'number',step:'0.01',min:'0',max:'10000',inputmode:'decimal',value,required:true});
+const cents=input=>Math.round(input.valueAsNumber*100);
 export function cards(root,call){
-  const {area,run}=panel(root,'Tessere digitali');
-  const code=el('input',{placeholder:'Codice o link della tessera'});
+  const {area,run}=panel(root,'Tessere fedeltà');
+  const code=el('input',{placeholder:'Codice sotto il QR',autocomplete:'off'});
   const file=el('input',{type:'file',accept:'image/*',capture:'environment'});
-  const info=el('section',{class:'card'});
-  const read=()=>{
-    const token=code.value.trim().replace(location.origin+'/#tessera=','');
-    if(!/^[a-f0-9-]{36}$/.test(token))throw Error();
-    return show('lookup',token);
+  const info=el('section'),stats=el('section'),settings=el('details');
+  const message=el('p',{role:'status'});
+  const query=args=>call('admin_card',args);
+  const lookup=async()=>{
+    info.replaceChildren();message.textContent='';
+    const token=code.value.trim().toLowerCase().split('#tessera=').at(-1);
+    if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(token)){
+      message.textContent='Codice non valido. Leggi il codice sotto il QR.';return;
+    }
+    const result=await query({operation:'lookup',token});
+    if(result)show(result);
   };
+  let popup;
+  function camera(){
+    popup=window.open('/admin/scanner/','_blank','popup,width=440,height=680');
+    if(!popup){message.textContent='Consenti la finestra o seleziona una foto.';return;}
+    const listener=e=>{
+      if(e.source!==popup||e.origin!==location.origin||!area.isConnected||typeof e.data?.card!=='string')return;
+      code.value=e.data.card;run(lookup);
+    };
+    window.addEventListener('message',listener);
+    const interval=setInterval(()=>{
+      if(popup.closed||!area.isConnected){
+        clearInterval(interval);window.removeEventListener('message',listener);
+        if(!popup.closed)popup.close();
+      }
+    },500);
+  }
   file.onchange=()=>run(async()=>{
     info.replaceChildren();
     const image=file.files[0];file.value='';
-    code.value=await decode(image);
-    await read();
+    code.value=await decode(image);await lookup();
   });
-  async function show(operation,token,purchase){
-    info.replaceChildren();
-    const result=await call('admin_card',{operation,token,purchase});
-    if(!result){area.textContent='Tessera digitale disattivata. Continua a usare quella cartacea.';return;}
-    if(operation==='info'){
-      area.append(el('label',{},'Fotografa o scegli il QR',file),el('label',{},'Tessera',code),
-        button('Cerca',()=>run(read)),button('Nuova tessera',()=>{if(confirm('Creare una tessera vuota?'))run(()=>show('issue'));}),info);
-      return;
-    }
-    const {id,stamps,threshold,history}=result;
+  async function summary(data){
+    const d=data||await query({operation:'info'});
+    if(!d){area.textContent='Tessera digitale disattivata. Continua a usare quella cartacea.';return;}
+    stats.replaceChildren(el('p',{text:'Tessere create · '+d.created+'   |   Timbri · '+d.awarded+'   |   Premi · '+d.redeemed}),
+      el('p',{text:'Tessere abituali (almeno 2 acquisti validi in 30 giorni) · '+d.regular}));
+    if(!data||!d.owner)return;
+    const minimum=euros(d.minimum/100),threshold=el('input',{type:'number',min:1,max:1000,required:true,value:d.threshold});
+    const prizes=el('textarea',{rows:4});prizes.value=d.prizes.join('\n');
+    settings.replaceChildren(el('summary',{text:'Condizioni del programma'}),
+      field('Solo importi superiori a (€)',minimum),field('Timbri per premio',threshold),field('Premi, uno per riga',prizes),
+      button('Salva condizioni',()=>{
+        if(!minimum.reportValidity()||!threshold.reportValidity())return;
+        const conditions={minimum:cents(minimum),threshold:threshold.valueAsNumber,
+          prizes:prizes.value.split('\n').map(s=>s.trim()).filter(Boolean)};
+        if(!conditions.prizes.length){message.textContent='Specifica un premio.';return;}
+        if(confirm('Applicare subito le condizioni a tutte le tessere, inclusi i saldi esistenti?'))run(async()=>{
+          await summary(await query({operation:'configure',conditions}));
+          info.replaceChildren();settings.open=false;message.textContent='Condizioni aggiornate. Riapri la tessera.';
+        });
+      }));
+  }
+  function show(data){
+    const {id,stamps,threshold,history,version,prizes,minimum}=data;
     code.value=id;
-    const link=location.origin+'/#tessera='+id;
-    const canvas=el('canvas',{'aria-label':'QR della tessera'});
-    const receipt=el('input',{maxlength:48,placeholder:'Data-cassa-numero'});
-    function edit(op,title){
-      return button(title,()=>{
-        if(!/^[a-z0-9-]{4,48}$/i.test(receipt.value.trim())){receipt.focus();receipt.reportValidity();return;}
-        if(confirm(title+' per '+receipt.value+'?'))run(()=>show(op,id,receipt.value));
+    const receipt=el('input',{maxlength:48,placeholder:'Data-cassa-numero o UUID ordine',required:true,pattern:'[A-Za-z0-9\\-]{4,48}'});
+    const amount=euros(''),paid=el('input',{type:'checkbox',required:true});
+    const prize=el('select',{},prizes.map(text=>el('option',{text,value:text})));
+    const ledger=el('div'),earlier=button('Movimenti precedenti',()=>run(async()=>{
+      const page=await query({operation:'lookup',token:id,prior});
+      rows(page.history);
+    }));
+    let prior;
+    function change(operation,args,title){
+      if(!confirm(title+' · Tessera '+id+'?'))return;
+      run(async()=>{
+        message.textContent='';
+        const result=await query({operation,token:id,expected:version,...args});
+        show(result);message.textContent='Operazione registrata. Saldo · '+result.stamps;
+        await summary();
       });
     }
-    receipt.required=true;receipt.pattern='[A-Za-z0-9\\-]{4,48}';
-    info.append(el('h3',{text:'Timbri '+stamps+' / '+threshold}),canvas,el('p',{text:link}),
-      el('label',{},'Riferimento univoco della ricevuta verificata, senza dati personali',receipt),
-      edit('stamp','Assegna un timbro'));
-    if(stamps>=threshold)info.append(edit('redeem','Riscatta premio'));
-    info.append(el('h3',{text:'Ultimi movimenti'}),...history.map(h=>el('p',{text:date(h.occurred)+' · '+({issue:'Emissione',stamp:'Timbro',redeem:'Premio'})[h.action]+' · '+h.delta})));
-    const {draw}=await import('../assets/js/qr.mjs');
-    await draw(canvas,link);
+    function rows(list){
+      prior=list.at(-1)?.seq;
+      earlier.hidden=list.length<30;
+      for(const row of list){
+        const label=({issue:'Emissione',stamp:'Timbro',redeem:'Premio',reverse:'Storno'})[row.action];
+        const entry=el('article',{class:'card'},el('strong',{text:date(row.occurred)+' · '+label+' · '+row.delta}),
+          el('p',{text:[row.receipt,row.amount!=null?money(row.amount):'',row.reward,row.reason,row.reversed?'Stornato':''].filter(Boolean).join(' · ')}));
+        if(data.owner&&!row.reversed&&['stamp','redeem'].includes(row.action)){
+          entry.append(button('Storna movimento',()=>{
+            const note=prompt('Motivo dello storno (4–140 caratteri, senza dati personali)')?.trim();
+            if(note&&note.length>=4&&note.length<=140)change('reverse',{undo:row.seq,note},'Stornare '+label);
+          }));
+        }
+        ledger.append(entry);
+      }
+    }
+    info.replaceChildren(el('h3',{text:'Saldo · '+stamps+' timbri · '+Math.floor(stamps/threshold)+(Math.floor(stamps/threshold)===1?' premio':' premi')}),
+      el('p',{text:id}),field('Riferimento univoco. Per ordini registrati usa sempre il loro UUID.',receipt),
+      field('Prodotti pagati dopo gli sconti, senza consegna (€)',amount),
+      field('Pagamento verificato, ordine valido e non annullato',paid),
+      button('Assegna un timbro',()=>{
+        if(!receipt.reportValidity()||!amount.reportValidity()||!paid.reportValidity())return;
+        if(cents(amount)<=minimum){message.textContent='Servono più di '+money(minimum)+' di prodotti.';return;}
+        change('stamp',{purchase:receipt.value,amount_cents:cents(amount),paid:true},'Confermi il pagamento di '+money(cents(amount)));
+      }));
+    if(stamps>=threshold)info.append(field('Premio, supplementi esclusi',prize),
+      button('Riscatta premio',()=>{
+        if(receipt.reportValidity())change('redeem',{purchase:receipt.value,prize:prize.value},'Ritirare '+prize.value+' per '+threshold+' timbri');
+      }));
+    info.append(el('h3',{text:'Movimenti'}),ledger,earlier);rows(history);
   }
-  run(()=>show('info'));
+  area.append(stats,settings,el('p',{},el('a',{href:'/fedelta/',target:'_blank',rel:'noopener',text:'Nuova tessera'}),' · Aprire sul telefono del cliente.'),
+    button('Scansiona QR',camera),field('Oppure scegli una foto del QR',file),field('Tessera',code),
+    button('Cerca',()=>run(lookup)),message,info);
+  code.oninput=()=>info.replaceChildren();
+  run(async()=>summary(await query({operation:'info'})));
 }

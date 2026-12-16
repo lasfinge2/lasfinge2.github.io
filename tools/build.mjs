@@ -23,7 +23,7 @@ const variants=(await readdir(new URL('img/',root)))
   .map(name=>'img/'+name);
 const fonts=['montserrat-latin-400-normal.woff2','montserrat-latin-700-normal.woff2','montserrat-latin-800-normal.woff2'].map(n=>'fonts/'+n);
 const files=['_routes.json','_headers','index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
-  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs','assets/js/backend.mjs','assets/js/metrics.mjs','admin/modules.mjs','assets/js/modules.mjs','admin/stats.mjs',
+  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs','assets/js/backend.mjs','assets/js/metrics.mjs','fedelta/index.html','fedelta/card.css','fedelta/card.mjs','admin/scanner/index.html','admin/scanner/reader.mjs','admin/modules.mjs','assets/js/modules.mjs','admin/stats.mjs',
   'admin/index.html','admin/admin.css','admin/admin.mjs','admin/auth.mjs',
   'data/menu.json','data/settings.json','data/opening-hours.json',...images,...variants,...fonts];
 try{await stat(out);throw new Error('La cartella dist esiste già. Rimuovi la copia generata prima di una nuova build.');}
@@ -55,6 +55,14 @@ for(const file of files){
     for(const kind of ['card','orders']){
       if(file==='index.html'&&process.env['SFINGE_'+kind.toUpperCase()]==='true'){
         rendered=rendered.replace('</head>','<meta name="sfinge-'+kind+'" content="enabled"></head>');
+        if(kind==='card')rendered=rendered
+          .replace('<button type="button" class="primary" data-open-cart>','<a class="pill" href="/fedelta/">Fedeltà</a><button type="button" class="primary" data-open-cart>')
+          .replace('<p id="paper-loyalty">','<a class="pill" href="/fedelta/">Apri la tessera digitale</a><p id="paper-loyalty">')
+          .replace('<dl id="totals"',`<fieldset><legend>Tessera fedeltà facoltativa</legend>
+            <button type="button" id="use-card">Usa la mia tessera</button>
+            <label>Codice sotto il QR <input name="loyalty" maxlength="36" autocomplete="off" placeholder="Solo il codice pubblico"></label>
+            <p id="card-status" role="status">Il codice verrà incluso nel messaggio. Il timbro richiede la verifica del pagamento.</p>
+            <a href="/fedelta/" target="_blank" rel="noopener">Crea o recupera la tessera</a></fieldset><dl id="totals"`);
         if(kind==='orders')rendered=rendered.replace('<div class="checkout-actions">','<p>Aprendo WhatsApp invii al negozio una richiesta con prodotti e totale da confermare. Invia anche il messaggio per completarla.</p><div class="checkout-actions">');
       }
     }
@@ -82,12 +90,13 @@ async function tree(dir,prefix=''){
 }
 const built=await tree(out);
 if(built.length!==files.length||built.some(f=>!files.includes(f)))throw new Error('Artefatto non conforme alla lista dei file pubblici');
-for(const entry of ['index.html','admin/index.html']){
+for(const entry of ['index.html','admin/index.html','fedelta/index.html','admin/scanner/index.html']){
   const html=await readFile(new URL(entry,out),'utf8');
   for(const match of html.matchAll(/\b(?:src|href)="([^"]+)"/g)){
     const value=match[1];
     if(value.startsWith('#')||/^(https:|tel:)/.test(value))continue;
-    if(!built.includes(path.posix.join(path.posix.dirname(entry),value)))throw new Error('Link locale mancante: '+value);
+    const local=new URL(value,'https://build.invalid/'+entry).pathname.slice(1);
+    if(!built.includes(!local||local.endsWith('/')?local+'index.html':local))throw new Error('Link locale mancante: '+value);
   }
 }
 console.log('Artefatto statico',stamp,'·',built.length,'file');

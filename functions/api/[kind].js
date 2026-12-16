@@ -17,12 +17,14 @@ export function price(input,raw){
     ...options.flavors.map(id=>products.find(p=>p.id===id).name),
     ...(product.extras||[]).filter(e=>options.extras.includes(e.id)).map(e=>e.name)
   ].join(' · '));
-  return {revision:data.revision,lines,amount:bill.total,fulfillment:zone?'Consegna':'Ritiro',priced_at:data.asOf};
+  const loyalty=input.loyalty??null;
+  if(loyalty!==null&&(typeof loyalty!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(loyalty)))throw Error();
+  return {revision:data.revision,lines,amount:bill.total,merchandise:bill.merchandise,loyalty,fulfillment:zone?'Consegna':'Ritiro',priced_at:data.asOf};
 }
 
 const reply=(status,data=null)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export async function onRequest({request,env,params:{kind}}){
-  if(!['orders','card'].includes(kind)||env['SFINGE_'+kind.toUpperCase()]!=='true')return reply(404);
+  if(kind!=='orders'||env['SFINGE_'+kind.toUpperCase()]!=='true')return reply(404);
   if(request.method!=='POST'||request.headers.get('Origin')!==new URL(request.url).origin)return reply(403);
   const size=Number(request.headers.get('Content-Length')), ip=request.headers.get('CF-Connecting-IP');
   if(!ip||!size||size>(kind==='orders'?24000:128)||request.headers.get('Content-Type')!=='application/json')return reply(400);
@@ -44,7 +46,7 @@ export async function onRequest({request,env,params:{kind}}){
     }
     const result=await call('module_request',{source_hash,kind});
     if(!result)return reply(429);
-    if(kind==='card')return reply(200,result);
+
     const id=await call('register_order',price(input,result));
     return reply(200,{id});
   }catch{return reply(409);}

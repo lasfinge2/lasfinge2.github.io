@@ -1,4 +1,4 @@
-import {customerCard} from './modules.mjs';
+
 import {track,startMetrics,observeItems} from './metrics.mjs';
 import {catalogTime,prepareMenu,activeOffers,configurations,money,opening,rome,validate} from './core.mjs';
 import {byId,el,notice,picture} from './dom.mjs';
@@ -306,7 +306,18 @@ async function refreshOnline(){
 }
 async function main(){
   startMetrics();
-  customerCard();
+  const loyalty=document.querySelector('[name="loyalty"]');
+  if(loyalty){
+    if(location.hash.startsWith('#tessera='))location.replace('/fedelta/');
+    document.getElementById('use-card').onclick=async()=>{
+      try{
+        const res=await fetch('/api/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'read'}),signal:AbortSignal.timeout(6000)});
+        if(!res.ok)throw Error();
+        loyalty.value=(await res.json()).id;
+        byId('card-status').textContent='Tessera associata. Puoi togliere il codice prima di ordinare.';
+      }catch{byId('card-status').textContent='Tessera non disponibile. Inserisci il codice oppure recuperala nella sezione Fedeltà.';}
+    };
+  }
   data=await fetchCatalog();
   cart=createCart(data,fetchCatalog,replaceData);
   byId('cart').addEventListener('close',syncMenu);
