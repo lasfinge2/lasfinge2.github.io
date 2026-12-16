@@ -1,3 +1,4 @@
+import {orders,cards} from './modules.mjs';
 import {statistics} from './stats.mjs';
 import {activeOffers,money,opening,rome,validate} from '../assets/js/core.mjs';
 import {byId,el} from '../assets/js/dom.mjs';
@@ -363,7 +364,7 @@ function exchange(){
 }
 function render(){
   syncControls();
-  const views={stats:()=>statistics(workspace,rpc,data),dashboard,prices,calendar,products,categories,offers,hours,shop,preview,history,files:exchange};
+  const views={orders:()=>orders(workspace,rpc),cards:()=>cards(workspace,rpc),stats:()=>statistics(workspace,rpc,data),dashboard,prices,calendar,products,categories,offers,hours,shop,preview,history,files:exchange};
   document.querySelectorAll('nav button').forEach(button=>{
     if(button.dataset.view===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });

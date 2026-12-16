@@ -96,3 +96,4 @@ label{display:grid;gap:.2rem;font-size:.87rem}
 #recommended-list img{aspect-ratio:16/9}
 #categories a[href="#studenti"]:not([aria-current]){color:var(--green);border-color:var(--green)}
 .floating{font-size:clamp(.78rem,3.8vw,1rem);white-space:normal}
+#fedelta canvas { max-width:100%;height:auto }

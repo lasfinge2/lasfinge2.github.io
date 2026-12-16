@@ -4,6 +4,7 @@ import {byId,el,notice} from './dom.mjs';
 
 const KEY='la-sfinge-2-cart-v2';
 const clean=(value,n=180)=>String(value??'').trim().slice(0,n).replace(/[\r\n\t]+/g,' ');
+import {pending} from './modules.mjs';
 export function createCart(initial,readFresh,changed){
   let data=initial, online=!initial.offline, selected=0, working=false;
   const dialog=byId('cart'), fields=byId('checkout'), summary=byId('totals');
@@ -244,6 +245,8 @@ export function createCart(initial,readFresh,changed){
       lines.push('', 'Subtotale prodotti: '+money(total.subtotal),'Supplementi: '+money(total.supplements),
         'Sconti: '+money(total.discount),'Consegna: '+money(total.delivery),
         (total.partial?'Totale indicativo: ':'Totale finale: ')+money(total.total));
+      const reference=await pending(rows,data.revision,z,total);
+      if(reference)lines.splice(1,0,'Richiesta da confermare · '+reference);
       const url=new URL('https://wa.me/'+data.settings.whatsapp);
       url.searchParams.set('text',lines.join('\n'));
       notice(feedback,'Riepilogo pronto per WhatsApp. Il carrello resta disponibile.');

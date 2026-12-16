@@ -23,7 +23,7 @@ const variants=(await readdir(new URL('img/',root)))
   .map(name=>'img/'+name);
 const fonts=['montserrat-latin-400-normal.woff2','montserrat-latin-700-normal.woff2','montserrat-latin-800-normal.woff2'].map(n=>'fonts/'+n);
 const files=['_routes.json','_headers','index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
-  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs','assets/js/backend.mjs','assets/js/metrics.mjs','admin/stats.mjs',
+  'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs','assets/js/backend.mjs','assets/js/metrics.mjs','admin/modules.mjs','assets/js/modules.mjs','admin/stats.mjs',
   'admin/index.html','admin/admin.css','admin/admin.mjs','admin/auth.mjs',
   'data/menu.json','data/settings.json','data/opening-hours.json',...images,...variants,...fonts];
 try{await stat(out);throw new Error('La cartella dist esiste già. Rimuovi la copia generata prima di una nuova build.');}
@@ -31,6 +31,7 @@ catch(error){if(error.code!=='ENOENT')throw error;}
 const revision=createHash('sha256');
 for(const file of files)revision.update(await readFile(new URL(file,root)));
 revision.update(configText+(process.env.SFINGE_METRICS||''));
+for(const flag of ['SFINGE_CARD','SFINGE_ORDERS'])revision.update(process.env[flag]||'');
 const stamp=revision.digest('hex').slice(0,14);
 const escape=s=>s.replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[v]);
 const canonical=new URL(process.env.SFINGE_SITE_URL||data.settings.canonical);
@@ -51,6 +52,12 @@ for(const file of files){
     if(file==='index.html'&&process.env.SFINGE_METRICS==='true'){
       rendered=rendered.replace('</head>','<meta name="aggregate-metrics" content="enabled"></head>');
     }
+    for(const kind of ['card','orders']){
+      if(file==='index.html'&&process.env['SFINGE_'+kind.toUpperCase()]==='true'){
+        rendered=rendered.replace('</head>','<meta name="sfinge-'+kind+'" content="enabled"></head>');
+        if(kind==='orders')rendered=rendered.replace('<div class="checkout-actions">','<p>Aprendo WhatsApp invii al negozio una richiesta con prodotti e totale da confermare. Invia anche il messaggio per completarla.</p><div class="checkout-actions">');
+      }
+    }
     await writeFile(destination,rendered);
   }else await cp(new URL(file,root),destination);
 }
@@ -60,6 +67,14 @@ await build({
   outfile:fileURLToPath(new URL('admin/vendor.mjs',out)),
   bundle:true,platform:'browser',format:'esm',target:'es2022',minify:true,legalComments:'inline'
 });
+for(const [file,source] of [
+  ['assets/js/qr.mjs',"import QR from 'qrcode'; export const draw=(canvas,text)=>QR.toCanvas(canvas,text,{width:240,margin:4});"],
+  ['admin/scan.mjs',"export {default as scan} from 'jsqr';"]
+]){
+  await build({stdin:{contents:source,resolveDir:fileURLToPath(root)},outfile:fileURLToPath(new URL(file,out)),
+    bundle:true,platform:'browser',format:'esm',target:'es2022',minify:true,legalComments:'inline'});
+  files.push(file);
+}
 files.push('backend-config.json','admin/vendor.mjs');
 async function tree(dir,prefix=''){
   const paths=await readdir(dir,{withFileTypes:true});

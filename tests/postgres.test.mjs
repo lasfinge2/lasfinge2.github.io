@@ -34,7 +34,7 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
       create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
       insert into auth.users values('${admin}'),('${client}'),('${second}');
     `);
-    for(const file of ['20261215234500_catalog.sql','20261215234600_seed_initial_catalog.sql','20261216010000_operations.sql','20261216020000_metrics.sql']){
+    for(const file of ['20261215234500_catalog.sql','20261215234600_seed_initial_catalog.sql','20261216010000_operations.sql','20261216020000_metrics.sql','20261216030000_modules.sql']){
       await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
     }
     await db.query("insert into catalog.admin_profiles(user_id,role) values ($1,'owner'),($2,'editor')",[admin,second]);
@@ -133,5 +133,32 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     assert.deepEqual(recovered.settings,live.settings);
     assert.deepEqual(recovered.offers,live.offers);
     assert.deepEqual(recovered.hours,live.hours);
+    const register=()=>one("select public.register_order($1,$2,$3,$4,500,'Ritiro',now()) as value",[secret,client,recovered.revision,JSON.stringify(['1 × test'])]);
+    await assert.rejects(register());
+    await assert.rejects(db.exec("select public.admin_card('issue')"),e=>e.code==='42501');
+    await db.exec('reset role; update catalog.module_config set orders=true,reward_threshold=2');
+    await role('anon');
+    const request=(kind,token)=>one("select public.module_request($1,$2,$3,$4) as value",[secret,'1'.repeat(64),kind,token]);
+    assert.equal((await request('orders',client)).revision,recovered.revision);
+    assert.equal(await register(),client);
+    assert.equal(await register(),client);
+    await assert.rejects(db.exec('select public.admin_orders()'),e=>e.code==='42501');
+    await role('authenticated',admin);
+    const advance=(from,to)=>one('select public.admin_orders($1,$2,$3) as value',[client,from,to]);
+    await assert.rejects(advance('In attesa','Completato'));
+    assert.equal((await advance('In attesa','Confermato')).confirmed,1);
+    await assert.rejects(advance('In attesa','Confermato'));
+    const card=(op,id=null,ref=null)=>one('select public.admin_card($1,$2,$3) as value',[op,id,ref]);
+    const {id}=await card('issue');
+    assert.equal((await card('stamp',id,'sale-1')).stamps,1);
+    await assert.rejects(card('stamp',id,'SALE-1'));
+    await assert.rejects(card('redeem',id,'sale-2'));
+    assert.equal((await card('stamp',id,'sale-2')).stamps,2);
+    assert.equal((await card('redeem',id,'sale-2')).stamps,0);
+    await assert.rejects(card('redeem',id,'sale-2'));
+    await role('anon');
+    assert.deepEqual(await request('card',id),{stamps:0,threshold:2});
+    for(let i=1;i<20;i++)await request('orders',client);
+    assert.equal(await request('orders',client),null);
   }finally{await db.close();}
 });

@@ -48,6 +48,9 @@ const {join}=require('node:path');
       if(path.endsWith('/admin_can_enroll'))return route.fulfill({json:allow});
       assert.equal(route.request().headers().authorization,'Bearer '+session('aal2').access_token);
       if(path.endsWith('/admin_get_catalog'))return route.fulfill({json:state});
+      if(path.endsWith('/admin_orders'))return route.fulfill({json:{confirmed:0,rows:[{id:'test-1',total:500,items:['P1 · 1 × Pizza'],mode:'Ritiro',status:'In attesa',created_at:new Date().toISOString()}]}});
+      if(path.endsWith('/admin_card'))return route.fulfill({json:{threshold:5}});
+      if(path.endsWith('/admin_metrics'))return route.fulfill({json:{enabled:true,rows:[{event:'visit',hour:'2026-12-16 13',target:'',hits:1}]}});
       if(path.endsWith('/admin_history'))return route.fulfill({json:[
         {action:'publish',actor:user.id,at:'2026-01-01T19:00:00Z',revision_id:state.published}
       ]});
@@ -83,6 +86,10 @@ const {join}=require('node:path');
     await page.getByRole('button',{name:'Verifica',exact:true}).click();
     await page.getByRole('heading',{name:'Dashboard'}).waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth),true);
+    for(const [name,expected] of [['Ordini','P1 · 1 × Pizza'],['Tessere','Nuova tessera'],['Statistiche','Visite per giorno']]){
+      await page.getByRole('button',{name,exact:true}).click();
+      await page.getByText(expected,{exact:true}).waitFor({timeout:4000});
+    }
     await page.getByRole('button',{name:'Calendario',exact:true}).click();
     assert.ok(await page.locator('.calendar .card').count()>=28);
     await page.getByRole('button',{name:'Prezzi e disponibilità',exact:true}).click();

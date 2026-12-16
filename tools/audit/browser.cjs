@@ -22,6 +22,18 @@ const {join}=require('node:path');
  page.on('console',m=>{if(m.type()==='error')logs.push(m.text());});
  await page.clock.setFixedTime(new Date('2026-07-12T16:30:00Z'));
  await page.goto(base);
+ const qr=await page.evaluate(async()=>{
+   const {draw}=await import('/assets/js/qr.mjs');
+   const {scan}=await import('/admin/scan.mjs');
+   const canvas=document.createElement('canvas');
+   const token=crypto.randomUUID();
+   await draw(canvas,location.origin+'/#tessera='+token);
+   const {width,height}=canvas;
+   const pixels=canvas.getContext('2d').getImageData(0,0,width,height);
+   return scan(pixels.data,width,height).data===location.origin+'/#tessera='+token;
+ });
+ assert.equal(qr,true);
+
  await page.getByRole('heading',{name:'Le nostre pizze',exact:true}).waitFor();
  assert.equal(await page.locator('#menu-list article').count(),102);
  assert.equal(await page.locator('#offers').isVisible(),false);

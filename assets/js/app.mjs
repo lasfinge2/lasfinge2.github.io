@@ -1,3 +1,4 @@
+import {customerCard} from './modules.mjs';
 import {track,startMetrics,observeItems} from './metrics.mjs';
 import {catalogTime,prepareMenu,activeOffers,configurations,money,opening,rome,validate} from './core.mjs';
 import {byId,el,notice,picture} from './dom.mjs';
@@ -305,6 +306,7 @@ async function refreshOnline(){
 }
 async function main(){
   startMetrics();
+  customerCard();
   data=await fetchCatalog();
   cart=createCart(data,fetchCatalog,replaceData);
   byId('cart').addEventListener('close',syncMenu);

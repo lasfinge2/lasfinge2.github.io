@@ -47,3 +47,4 @@ section,form,label,select{min-width:0}
 @media(max-width:600px){.quick-row{grid-template-columns:1fr 1fr}.quick-row strong{grid-column:1/-1}}
 .stat-line{display:grid;grid-template-columns:1fr minmax(50px,30%) 3em;align-items:center;gap:.45rem}
 .stat-line meter{width:100%}
+.card { overflow-wrap:anywhere } canvas { max-width:100%;height:auto }
