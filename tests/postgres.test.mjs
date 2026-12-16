@@ -52,7 +52,10 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     validate(live);
     assert.equal(live.menu.products.length,original.menu.products.length);
     assert.deepEqual(live.menu.products.map(p=>[p.id,p.name,p.description,p.priceCents]),original.menu.products.map(p=>[p.id,p.name,p.description,p.priceCents]));
-    assert.deepEqual(live.hours,original.hours);
+    // The historical seed predates the shop's change of schedule.
+    assert.deepEqual(live.hours.week,Array(7).fill([['10:30','15:00'],['17:00','24:00']]));
+    assert.equal(await one("select bool_and(relrowsecurity) as value from pg_class where relnamespace='catalog'::regnamespace and relkind='r'"),true);
+    await assert.rejects(db.exec('delete from catalog.offers'),e=>e.code==='42501');
     await assert.rejects(save(fixture(),live.revision,null,true),e=>e.code==='42501');
     await assert.rejects(db.exec("update catalog.products set price_cents=0"),e=>e.code==='42501');
     await assert.rejects(db.exec("select * from catalog.admin_profiles"),e=>e.code==='42501');
@@ -108,5 +111,15 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     assert.equal(updated.settings.delivery[0].cents,325);
     assert.equal(updated.settings.internalNote,undefined);
     assert.equal(updated.settings.delivery[0].secret,undefined);
+    await role('authenticated',admin);
+    const backup=JSON.parse(JSON.stringify(previous));
+    const restored=await save(backup,updated.revision,null,true);
+    assert.deepEqual(restored.data,previous);
+    await role('anon');
+    const recovered=await show();
+    assert.deepEqual(recovered.menu,live.menu);
+    assert.deepEqual(recovered.settings,live.settings);
+    assert.deepEqual(recovered.offers,live.offers);
+    assert.deepEqual(recovered.hours,live.hours);
   }finally{await db.close();}
 });

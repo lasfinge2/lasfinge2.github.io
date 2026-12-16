@@ -22,7 +22,7 @@ const variants=(await readdir(new URL('img/',root)))
   .filter(name=>/-(?:480|768)\.webp$/.test(name)&&images.includes('img/'+name.replace(/-\d+\.webp$/,'.webp')))
   .map(name=>'img/'+name);
 const fonts=['montserrat-latin-400-normal.woff2','montserrat-latin-700-normal.woff2','montserrat-latin-800-normal.woff2'].map(n=>'fonts/'+n);
-const files=['index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
+const files=['_headers','index.html','manifest.json','sw.js','robots.txt','sitemap.xml','.nojekyll',
   'assets/css/site.css','assets/js/core.mjs','assets/js/cart.mjs','assets/js/dom.mjs','assets/js/app.mjs','assets/js/backend.mjs',
   'admin/index.html','admin/admin.css','admin/admin.mjs','admin/auth.mjs',
   'data/menu.json','data/settings.json','data/opening-hours.json','data/offers.json',...images,...variants,...fonts];
@@ -33,7 +33,8 @@ for(const file of files)revision.update(await readFile(new URL(file,root)));
 revision.update(configText);
 const stamp=revision.digest('hex').slice(0,14);
 const escape=s=>s.replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[v]);
-const canonical=new URL(data.settings.canonical);
+const canonical=new URL(process.env.SFINGE_SITE_URL||data.settings.canonical);
+if(canonical.protocol!=='https:'||canonical.href!==canonical.origin+'/')throw Error('Serve un dominio HTTPS alla radice');
 const image=new URL('img/hero.webp',canonical).href;
 await mkdir(out);
 for(const file of files){

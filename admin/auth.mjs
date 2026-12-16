@@ -5,6 +5,15 @@ import {createClient} from './vendor.mjs';
 export async function connect(onOpen,onClose){
   const login=byId('login'),mfa=byId('mfa'),status=byId('auth-status');
   const loginButton=login.querySelector('button'),mfaButton=mfa.querySelector('[type=submit]');
+  let retryAfter=0;
+  function limited(error){
+    if(error.status===429)retryAfter=Date.now()+60000;
+    if(Date.now()<=retryAfter){
+      report('Troppi tentativi. Attendi un minuto prima di riprovare.');
+      return true;
+    }
+    return false;
+  }
   const config=await getBackend();
   if(!config)throw new Error('Il pannello richiede una connessione a Supabase.');
   const client=createClient(config.apiUrl,config.publishableKey,{
@@ -37,7 +46,7 @@ export async function connect(onOpen,onClose){
     }
   };
   login.onsubmit=async event=>{
-    event.preventDefault();loginButton.disabled=true;report('Verifica dell’account…');
+    event.preventDefault();if(limited({}))return;loginButton.disabled=true;report('Verifica dell’account…');
     try{
       unwrap(await client.auth.signInWithPassword({email:byId('email').value.trim(),password:byId('password').value}));
       byId('password').value='';
@@ -58,22 +67,26 @@ export async function connect(onOpen,onClose){
         byId('enroll').hidden=false;
       }
       login.hidden=true;mfa.hidden=false;report('');byId('otp').focus();
-    }catch{await close('Accesso non riuscito. Controlla i dati o riprova tra poco.');}
+    }catch(error){await close('Accesso non riuscito. Controlla i dati o riprova tra poco.');limited(error);}
     finally{loginButton.disabled=false;}
   };
   mfa.onsubmit=async event=>{
-    event.preventDefault();mfaButton.disabled=true;
+    event.preventDefault();if(limited({}))return;mfaButton.disabled=true;
     try{
       unwrap(await client.auth.mfa.challengeAndVerify({factorId,code:byId('otp').value}));
       const state=await call('admin_get_catalog');
       available=true;
       mfa.reset();byId('mfa-key').textContent='';byId('mfa-qr').removeAttribute('src');byId('enroll').hidden=true;
       report('');onOpen(state);
-    }catch{report('Verifica non riuscita. Controlla il codice e riprova.');}
+    }catch(error){if(!limited(error))report('Verifica non riuscita. Controlla il codice e riprova.');}
     finally{mfaButton.disabled=false;}
   };
   byId('cancel-mfa').onclick=()=>close();
-  byId('logout').onclick=()=>close('Hai effettuato il logout.');
+  byId('logout').onclick=async()=>{
+    loginButton.disabled=true;
+    try{await close('Hai effettuato il logout.');}
+    finally{location.reload();}
+  };
   loginButton.disabled=false;
   return call;
 }

@@ -4,7 +4,7 @@ const read=async n=>JSON.parse(await readFile(new URL('../data/'+n+'.json',impor
 const record=validate({menu:await read('menu'),settings:await read('settings'),hours:await read('opening-hours'),offers:await read('offers')});
 const json=JSON.stringify(record);
 const delimiter='$sfinge2_seed$';
-if(json.includes(delimiter))throw new Error('Dati incompatibili con il delimitatore SQL.');
+if(json.includes(delimiter)||json.includes('$seed$'))throw new Error('Dati incompatibili con il delimitatore SQL.');
 const sql=`-- Generato da tools/seed-sql.mjs sul catalogo v2, base 198dc29.
 -- Questa migrazione iniziale lascia intatto un catalogo già inizializzato.
 do $seed$

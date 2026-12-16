@@ -253,8 +253,8 @@ function contact(){
   contact.replaceChildren(el('p',{text:s.address+', '+s.city}),el('p',{},el('a',{href:'tel:'+s.phone,text:s.phoneDisplay}),' · ',el('a',{href:whatsapp,text:s.whatsappDisplay})),...hours,
     ...Object.entries(data.hours.exceptions).map(([d,value])=>el('p',{text:d.split('-').reverse().join('/')+' · '+slots(value)})),
     ...s.delivery.map(z=>el('p',{text:z.label+' '+money(z.cents)+(z.confirmed?'':' · consegna da confermare')})),
-    s.loyalty?el('div',{},el('h3',{text:'Tessera fedeltà cartacea'}),el('p',{text:s.loyalty})):null,
-    s.googleReviews?el('p',{},el('a',{href:s.googleReviews,text:'Recensioni su Google'})):null,
+    ...(s.loyalty?[el('div',{},el('h3',{text:'Tessera fedeltà cartacea'}),el('p',{text:s.loyalty}))]:[]),
+    ...(s.googleReviews?[el('p',{},el('a',{href:s.googleReviews,text:'Recensioni su Google'}))]:[]),
     ...s.social.map(link=>el('p',{},el('a',{href:link.url,text:link.name}))));
   byId('privacy-contact').textContent=s.privacyContact||'';
 }

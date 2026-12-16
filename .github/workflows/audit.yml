@@ -1,7 +1,7 @@
 name: Browser e Lighthouse
 on:
   pull_request:
-    branches: [main, feature/website-v2]
+    branches: [main, feature/website-v2, feature/online-admin]
 permissions:
   contents: read
 jobs:

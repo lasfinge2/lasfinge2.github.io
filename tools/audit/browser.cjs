@@ -24,6 +24,8 @@ const {join}=require('node:path');
  await page.goto(base);
  await page.getByRole('heading',{name:'Le nostre pizze',exact:true}).waitFor();
  assert.equal(await page.locator('#menu-list article').count(),102);
+ assert.doesNotMatch(await page.locator('#contacts').textContent(),/null|undefined/);
+ assert.match(await page.locator('#contacts').textContent(),/11:00–15:00 · 17:00–23:00/);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth),true);
  assert.match(await page.locator('#open-status').innerText(),/Aperto ora/);
  await page.getByRole('searchbox').fill('farina');

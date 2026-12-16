@@ -25,7 +25,7 @@ export function validate(data) {
   if (!record(menu) || !array(menu.categories,c=>record(c)&&id(c.id)&&required(c.name,90)&&optional(c.image,imagePath)&&optional(c.note,str),60) ||
       !menu.categories.length || !unique(menu.categories,'id')) fail('categorie');
   const categories=new Set(menu.categories.map(c=>c.id));
-  const group=g=>record(g)&&id(g.id)&&required(g.name,80)&&array(g.options,v=>required(v,100),70)&&new Set(g.options).size===g.options.length&&int(g.min,0,10)&&int(g.max,1,10)&&g.min<=g.max&&g.max<=g.options.length;
+  const group=g=>record(g)&&id(g.id)&&!['extras','flavors','constructor','prototype'].includes(g.id)&&required(g.name,80)&&array(g.options,v=>required(v,100),70)&&new Set(g.options).size===g.options.length&&int(g.min,0,10)&&int(g.max,1,10)&&g.min<=g.max&&g.max<=g.options.length;
   const extra=e=>record(e)&&id(e.id)&&required(e.name,80)&&int(e.priceCents,0,10000);
   if (!array(menu.products,p=>record(p)&&id(p.id)&&required(p.name,100)&&categories.has(p.category)&&str(p.description,800)&&
       optional(p.priceCents,int)&&typeof p.available==='boolean'&&array(p.ingredients,v=>required(v,100),50)&&
@@ -95,7 +95,7 @@ export function activeOffers(offers,now=new Date()) {
   }).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
 }
 export function configurations(product, saved={}, catalog=[]) {
-  const choices={};
+  const choices=Object.create(null);
   if (!record(saved)) saved={};
   for(const g of product.groups){
     const value=Array.isArray(saved[g.id])?[...new Set(saved[g.id])]:[];

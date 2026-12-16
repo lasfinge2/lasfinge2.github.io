@@ -26,6 +26,7 @@ self.addEventListener('fetch',event=>{
   const isData=data.includes(path);
   const isPage=request.mode==='navigate';
   const isAsset=shell.includes(path)||/^img\/[\w-]+\.(?:webp|png|jpg)$/.test(path);
+  if(isPage&&(!['','index.html'].includes(path)||url.search))return;
   if(!isData&&!isPage&&!isAsset)return;
   event.respondWith((async()=>{
     const cache=await caches.open(VERSION);
