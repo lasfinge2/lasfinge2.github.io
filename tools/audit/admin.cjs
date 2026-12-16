@@ -85,7 +85,6 @@ const {join}=require('node:path');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth),true);
     await page.getByRole('button',{name:'Prodotti',exact:true}).click();
     await page.getByLabel('Prezzo in euro (vuoto se da confermare)',{exact:true}).fill('6,50');
-    await page.getByRole('button',{name:'Applica modifiche alla scheda'}).click();
     await page.getByRole('button',{name:'Salva bozza',exact:true}).click();
     await page.getByText('Bozza salvata.',{exact:true}).waitFor();
     assert.equal(state.published,'initial');

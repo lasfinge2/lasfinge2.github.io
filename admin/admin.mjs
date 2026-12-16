@@ -30,12 +30,16 @@ function save(work,success){
   try{const copy=structuredClone(data);work(copy);data=validate(copy);dirty=true;editPending=false;debug(success);render();}
   catch(error){debug(error.message);}
 }
+function pending(){
+  editPending=true;
+  syncControls();
+}
 function form(title,fields,submit){
   const node=el('form',{onsubmit:e=>{e.preventDefault();submit(new FormData(e.target));}},
     el('h2',{text:title}),fields,el('button',{class:'primary',type:'submit'},'Applica modifiche alla scheda'));
   node.addEventListener('input',event=>{
     if(event.target.name==='pick')return;
-    editPending=true;syncControls();
+    pending();
   });
   workspace.replaceChildren(node);
   return node;
@@ -122,7 +126,7 @@ function offers(){
     const quantity=input('bundle-quantity',qty,'number',{min:1,max:50});
     const row=el('div',{class:'controls'},label('Prodotto incluso',selectProduct),label('Quantità',quantity));
     const selected={row,selectProduct,quantity};
-    row.append(btn('Rimuovi',()=>{bundleRows.splice(bundleRows.indexOf(selected),1);row.remove();}));bundleRows.push(selected);bundle.append(row);
+    row.append(btn('Rimuovi',()=>{bundleRows.splice(bundleRows.indexOf(selected),1);row.remove();pending();}));bundleRows.push(selected);bundle.append(row);
   }
   o.bundle.forEach(b=>addBundle(b.productId,b.quantity));
   const types=[['fixed','Prezzo fisso'],['percent','Percentuale'],['amount','Sconto in euro'],['delivery','Consegna gratuita']];
@@ -139,7 +143,7 @@ function offers(){
     check('all','Applica a tutto il menù',o.productScope==='all'),
     label('Oppure categoria',select('category',[['','Nessuna'],...options(data.menu.categories)],o.category||'')),
     label('E/o prodotti (selezione multipla)',select('products',options(data.menu.products),o.products,true)),
-    el('fieldset',{},el('legend',{text:'Prodotti del menù combinato'}),bundle,btn('Aggiungi prodotto al menù',()=>addBundle())),
+    el('fieldset',{},el('legend',{text:'Prodotti del menù combinato'}),bundle,btn('Aggiungi prodotto al menù',()=>{addBundle();pending();})),
     label('Cumulabile con (serve consenso reciproco)',select('stack',options(data.offers.filter(x=>x.id!==o.id)),o.stackWith,true)),
     label('Immagine nel sito (percorso img/…)',input('image',o.image))
   ],v=>save(d=>{
@@ -198,13 +202,13 @@ function hours(){
     const day=input('date',date,'date',{required:true}), time=input('exception-slots',value);
     const entry=el('div',{class:'controls'},label('Data',day),label('Fasce (vuoto = chiuso)',time));
     const record={entry,day,time};entries.push(record);
-    entry.append(btn('Rimuovi eccezione',()=>{entries.splice(entries.indexOf(record),1);entry.remove();}));exceptions.append(entry);
+    entry.append(btn('Rimuovi eccezione',()=>{entries.splice(entries.indexOf(record),1);entry.remove();pending();}));exceptions.append(entry);
   }
   Object.entries(data.hours.exceptions).forEach(([d,v])=>row(d,slotText(v)));
   form('Orari · Europe/Rome',[
     el('p',{text:'Scrivi le fasce come 10:30-15:00, 17:00-24:00. Lascia vuoto per un giorno di chiusura.'}),
     ...weekdays.map((day,i)=>label(day,input('day-'+i,slotText(data.hours.week[i])))),
-    el('fieldset',{},el('legend',{text:'Festività e orari straordinari'}),exceptions,btn('Aggiungi eccezione',()=>row()))
+    el('fieldset',{},el('legend',{text:'Festività e orari straordinari'}),exceptions,btn('Aggiungi eccezione',()=>{row();pending();}))
   ],v=>save(d=>{
     d.hours.week=weekdays.map((_,i)=>slots(v.get('day-'+i)));
     d.hours.exceptions=Object.fromEntries(entries.map(e=>[e.day.value,slots(e.time.value)]));
@@ -219,7 +223,7 @@ function shop(){
     const checked=el('input',{type:'checkbox',checked:value.confirmed});
     const row=el('fieldset',{},label('Nome zona',name),label('Costo in euro',amount),label('Comune associato (facoltativo)',city),el('label',{class:'check'},checked,'Zona verificata'));
     const record={value,row,name,amount,city,checked};zoneDraft.push(record);
-    row.append(btn('Rimuovi zona',()=>{zoneDraft.splice(zoneDraft.indexOf(record),1);row.remove();}));zones.append(row);
+    row.append(btn('Rimuovi zona',()=>{zoneDraft.splice(zoneDraft.indexOf(record),1);row.remove();pending();}));zones.append(row);
   }
   s.delivery.forEach(addZone);
   form('Negozio e consegna',[
@@ -228,7 +232,7 @@ function shop(){
     label('Tessera fedeltà cartacea (condizioni approvate)',text('loyalty',s.loyalty)),
     label('Link ufficiale recensioni Google',input('reviews',s.googleReviews??'')),
     label('Social ufficiali (nome | indirizzo HTTPS, uno per riga)',text('social',s.social.map(a=>a.name+' | '+a.url).join('\n'))),
-    label('Recapito per la privacy (da verificare)',input('privacy',s.privacyContact??'')),zones,btn('Aggiungi zona',()=>addZone())
+    label('Recapito per la privacy (da verificare)',input('privacy',s.privacyContact??'')),zones,btn('Aggiungi zona',()=>{addZone();pending();})
   ],v=>save(d=>{
     Object.assign(d.settings,{preorders:v.has('preorders'),recommended:v.getAll('recommended'),loyalty:v.get('loyalty').trim()||null,
       googleReviews:v.get('reviews').trim()||null,privacyContact:v.get('privacy').trim()||null,
@@ -287,8 +291,8 @@ function leaveForm(){
 }
 function syncControls(){
   if(!state)return;
-  byId('save-draft').disabled=busy||!dirty;
-  byId('publish').disabled=busy||(!dirty&&!state.draft);
+  byId('save-draft').disabled=busy||(!dirty&&!editPending);
+  byId('publish').disabled=busy||(!dirty&&!state.draft&&!editPending);
   byId('discard').disabled=busy||(!dirty&&!state.draft&&!editPending);
   byId('revision').textContent=dirty?'Modifiche da salvare':state.draft?'Bozza salvata':'Catalogo pubblicato';
 }
@@ -304,7 +308,10 @@ function friendly(error){
 }
 async function commit(publish){
   if(busy)return;
-  if(editPending){debug('Applica prima le modifiche della scheda aperta.');return;}
+  if(editPending){
+    workspace.querySelector('form').requestSubmit();
+    if(editPending)return;
+  }
   if(publish&&!confirm('Pubblicare subito le modifiche sul sito?'))return;
   busy=true;syncControls();workspace.inert=true;
   const previous=state;

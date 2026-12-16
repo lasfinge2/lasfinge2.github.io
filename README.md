@@ -11,7 +11,7 @@ I quattro JSON in `data/` sono il catalogo iniziale e la copia di emergenza. La 
 ## Gestione dal pannello
 
 1. Accedi a `/admin/` con l’account autorizzato e il codice dell’app di autenticazione.
-2. Scegli una sezione. Dopo aver compilato una scheda, premi **Applica modifiche alla scheda**.
+2. Scegli una sezione. Puoi salvare o pubblicare direttamente dalla scheda aperta. Per modificare più schede prima della pubblicazione, premi **Applica modifiche alla scheda** dopo ciascuna modifica.
 3. Usa **Anteprima** per controllare i prodotti e le offerte visibili al momento. Usa **Salva bozza** per conservare le modifiche in privato oppure **Salva e pubblica** per renderle pubbliche.
 4. Usa **Storico** per consultare le operazioni, scaricare una versione pubblicata o caricarla nell’anteprima. Usa **Backup** per esportare o importare un catalogo.
 

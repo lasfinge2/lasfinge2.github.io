@@ -49,4 +49,4 @@ Le condizioni di GitHub Pages limitano l’hosting gratuito di siti diretti prin
 
 ## Verifica
 
-`npm test` esegue il ricalcolo del carrello e le migration su PostgreSQL con PGlite. I test impostano i ruoli e simulano i claim JWT già verificati dal gateway. I test Playwright provano il sito con un’API simulata. Esegui il collaudo di staging con Supabase Auth reale per verificare la firma e scadenza dei JWT, il primo TOTP, il secondo accesso e l’applicazione delle impostazioni Auth ospitate.
+`npm test` esegue il ricalcolo del carrello e le migration su PostgreSQL con PGlite. I test impostano i ruoli e simulano i claim JWT già verificati dal gateway. I test Playwright provano il sito con un’API simulata. Il job GitHub Actions `supabase` avvia uno stack temporaneo sul runner, applica le migration e prova accesso, TOTP e API con account di prova generati sul momento. Esegui il collaudo di staging con Supabase Auth reale per verificare la firma e scadenza dei JWT, il primo TOTP, il secondo accesso e l’applicazione delle impostazioni Auth ospitate.

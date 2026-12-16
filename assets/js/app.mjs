@@ -31,7 +31,7 @@ function formatClosed(state){
   return 'Chiuso · riapre '+day+' alle '+next.time;
 }
 function status(){
-  byId('open-status').textContent=formatClosed(opening(data.hours));
+  byId('open-status').textContent=data.offline?'Orari da confermare':formatClosed(opening(data.hours));
   notice(byId('availability'),data.offline||!navigator.onLine?'Menù di emergenza. Prezzi da verificare. Contatta il negozio per ordinare.':'');
   cart?.setOnline(navigator.onLine&&!data.offline);
 }
@@ -140,7 +140,7 @@ function offersUI(){
         ?[el('del',{text:money(original)}),' ',money(promotional)]:value),
       o.conditions?el('p',{text:o.conditions}):null);
   }));
-  if(!active.length)target.append(el('p',{class:'subtle',text:'Nessuna promozione attiva al momento.'}));
+  if(!active.length)target.append(el('p',{class:'subtle',text:data.offline?'Offerte da verificare con il negozio.':'Nessuna promozione attiva al momento.'}));
 }
 function browse(){
   const query=normalize(search.value.trim());
@@ -213,7 +213,14 @@ async function refreshOnline(){
   if(refreshing)return;
   refreshing=true;
   try{
+    const current=data;
     const next=await fetchCatalog();
+    if(data!==current)return;
+    if(!next.offline&&!current.offline&&next.revision===current.revision&&
+       JSON.stringify(next.offers)===JSON.stringify(current.offers)){
+      status();offersUI();cart.refreshTotals();
+      return;
+    }
     cart.useData(next);replaceData(next);
   }catch{
     data={...data,offline:true,offers:[]};
