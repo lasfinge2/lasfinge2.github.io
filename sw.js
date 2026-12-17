@@ -25,7 +25,7 @@ self.addEventListener('fetch',event=>{
   if(path==='admin'||path.startsWith('admin/')||path==='backend-config.json')return;
   const isData=data.includes(path);
   const isPage=request.mode==='navigate';
-  const isAsset=shell.includes(path)||/^img\/[\w-]+\.(?:webp|png|jpg)$/.test(path);
+  const isAsset=shell.includes(path+url.search)||shell.includes(path)||/^img\/[\w-]+\.(?:webp|png|jpg)$/.test(path);
   if(isPage&&(!['','index.html'].includes(path)||url.search))return;
   if(!isData&&!isPage&&!isAsset)return;
   event.respondWith((async()=>{

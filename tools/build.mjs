@@ -37,14 +37,16 @@ const escape=s=>s.replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':
 const canonical=new URL(process.env.SFINGE_SITE_URL||data.settings.canonical);
 if(canonical.protocol!=='https:'||canonical.href!==canonical.origin+'/')throw Error('Serve un dominio HTTPS alla radice');
 const image=new URL('img/hero.webp',canonical).href;
+// Keep the entry points, their imports and the offline shell on one release.
+const versionAssets=source=>source.replace(/\.(mjs|css)(?=['"])/g,'$&?v='+stamp);
 await mkdir(out);
 for(const file of files){
   const destination=new URL(file,out);
   await mkdir(new URL('./',destination),{recursive:true});
   if(file==='sw.js'){
     const source=await readFile(new URL(file,root),'utf8');
-    await writeFile(destination,source.replace('lasfinge2-v2-branch-1','lasfinge2-v2-'+stamp));
-  }else if(['index.html','admin/index.html','robots.txt','sitemap.xml'].includes(file)){
+    await writeFile(destination,versionAssets(source).replace('lasfinge2-v2-branch-1','lasfinge2-v2-'+stamp));
+  }else if(/\.(html|mjs)$/.test(file)||['robots.txt','sitemap.xml'].includes(file)){
     const source=await readFile(new URL(file,root),'utf8');
     const original='https://lasfinge2.github.io/';
     const content=source.replace(/https:\/\/lasfinge2\.github\.io\/(?:img\/hero\.webp)?/g,match=>escape(match===original?canonical.href:image));
@@ -66,7 +68,7 @@ for(const file of files){
         if(kind==='orders')rendered=rendered.replace('<div class="checkout-actions">','<p>Aprendo WhatsApp invii al negozio una richiesta con prodotti e totale da confermare. Invia anche il messaggio per completarla.</p><div class="checkout-actions">');
       }
     }
-    await writeFile(destination,rendered);
+    await writeFile(destination,versionAssets(rendered));
   }else await cp(new URL(file,root),destination);
 }
 await writeFile(new URL('backend-config.json',out),configText+'\n');
