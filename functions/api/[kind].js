@@ -40,7 +40,7 @@ export async function onRequest({request,env,params:{kind}}){
     async function call(name,args){
       const res=await fetch(env.SFINGE_SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',
         headers:{apikey:env.SFINGE_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
-        body:JSON.stringify({secret,token,...args}),redirect:'error'});
+        body:JSON.stringify({secret,token,...args}),redirect:'manual'});
       if(!res.ok)throw Error();
       return res.json();
     }

@@ -26,7 +26,7 @@ export async function onRequest({request,env}){
     const source_hash=hex(await crypto.subtle.sign('HMAC',key,encoder.encode('card|'+Math.floor(Date.now()/3600000)+'|'+ip)));
     const digest_hex=operation==='rules'?null:hex(await crypto.subtle.digest('SHA-256',encoder.encode(code)));
     const res=await fetch(env.SFINGE_SUPABASE_URL+'/rest/v1/rpc/loyalty_access',{
-      method:'POST',redirect:'error',headers:{apikey:env.SFINGE_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+      method:'POST',redirect:'manual',headers:{apikey:env.SFINGE_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
       body:JSON.stringify({secret,source_hash,operation,digest_hex,prior:action==='read'&&Number.isSafeInteger(prior)?prior:null})
     });
     if(!res.ok)return reply(503);

@@ -39,3 +39,7 @@ Le quote orarie, statistiche a 90 giorni e richieste a 30 giorni vengono elimina
 Obiettivo WCAG 2.2 AA. Completare prove con tastiera, lettore di schermo, zoom e telefono reale. Verificare matrice allergeni e contatti con il negozio. In Search Console verificare proprietà e URL, inviare sitemap.xml e controllare il rendering. Collegare il menù al profilo Business verificato, inserire solo il link ufficiale alle recensioni nelle impostazioni. Nessun account Google o dominio è stato configurato.
 
 Per le tessere seguire anche il [collaudo specifico](FEDELTA.md).
+
+### Caricamento manuale Pages con la sola tessera attiva
+
+Con le due variabili pubbliche Supabase e SFINGE_CARD=true eseguire npm run build in un checkout pulito, quindi node tools/loyalty-worker.mjs e node tools/secrets.mjs --history. Comprimere il contenuto di dist alla radice dello ZIP includendo _routes.json, _worker.js e _headers. Questo pacchetto in modalità avanzata è riservato alla sola tessera. Conservare EDGE_SECRET fra i segreti cifrati di produzione, mai nello ZIP. Non rieseguire la migrazione iniziale durante un aggiornamento della funzione. Il runtime Cloudflare usa redirect manuale e rifiuta le risposte HTTP fuori dall'intervallo 200–299.

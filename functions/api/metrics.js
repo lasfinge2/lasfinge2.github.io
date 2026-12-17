@@ -16,7 +16,7 @@ export async function onRequest({request,env}){
     const digest=await crypto.subtle.sign('HMAC',key,encoder.encode(Math.floor(Date.now()/3600000)+'|'+ip));
     const hash=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
     const response=await fetch(env.SFINGE_SUPABASE_URL+'/rest/v1/rpc/collect_metrics',{
-      method:'POST',redirect:'error',headers:{apikey:env.SFINGE_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+      method:'POST',redirect:'manual',headers:{apikey:env.SFINGE_SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
       body:JSON.stringify({secret:env.EDGE_SECRET,source_hash:hash,events:events.map(({kind,id})=>({kind,id}))})
     });
     return reply(response.ok?204:503);

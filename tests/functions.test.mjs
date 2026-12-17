@@ -59,3 +59,17 @@ test('Tessera: cookie privato, hash separato, rate limit e pagina scanner isolat
     assert.equal(res.headers.get('Permissions-Policy').includes('camera=(self)'),path==='/admin/scanner/');
   }
 });
+test('Cloudflare Worker: non segue redirect e non inoltra segreti ad altre destinazioni',async t=>{
+  const env={SFINGE_CARD:'true',EDGE_SECRET:crypto.randomUUID(),SFINGE_SUPABASE_URL:'https://test.invalid',SFINGE_SUPABASE_PUBLISHABLE_KEY:'test'};
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    calls.push([url,opts.redirect]);
+    return Response.redirect('https://other.invalid/',307);
+  });
+  const body=JSON.stringify({action:'read'});
+  const request=new Request('https://test.invalid/api/card',{method:'POST',headers:{Origin:'https://test.invalid',
+    'CF-Connecting-IP':'127.0.0.1','Content-Type':'application/json','Content-Length':String(body.length)},body});
+  const result=await loyalty({request,env});
+  assert.equal(result.status,503);
+  assert.deepEqual(calls,[[env.SFINGE_SUPABASE_URL+'/rest/v1/rpc/loyalty_access','manual']]);
+});
