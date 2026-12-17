@@ -1,8 +1,10 @@
-import {LIMIT,money,configurations,hydrate,opening,quote} from './core.mjs';
+import {track} from './metrics.mjs';
+import {catalogTime,LIMIT,money,configurations,hydrate,opening,quote} from './core.mjs';
 import {byId,el,notice} from './dom.mjs';
 
 const KEY='la-sfinge-2-cart-v2';
 const clean=(value,n=180)=>String(value??'').trim().slice(0,n).replace(/[\r\n\t]+/g,' ');
+import {pending} from './modules.mjs';
 export function createCart(initial,readFresh,changed){
   let data=initial, online=!initial.offline, selected=0, working=false;
   const dialog=byId('cart'), fields=byId('checkout'), summary=byId('totals');
@@ -26,12 +28,17 @@ export function createCart(initial,readFresh,changed){
     }catch{}
   }
   function orderTotal(){
-    const total=quote(rows,data.offers,zone());
+    const timeRequired=!!data.settings.preorders&&!opening(data.hours,catalogTime(data)).open;
+    fields.elements.time.required=timeRequired;
+    byId('time-star').hidden=!timeRequired;
+    const total=quote(rows,data.offers,zone(),catalogTime(data));
     const parts=[['Subtotale prodotti',total.subtotal],['Supplementi',total.supplements],['Sconti',total.discount?-total.discount:0],['Consegna',total.delivery],['Totale '+(total.partial?'indicativo':'finale'),total.total]];
     summary.replaceChildren(...parts.flatMap(([label,value],i)=>[
       el('dt',{text:label,class:i===4?'total':null}),
       el('dd',{text:money(value),class:i===4?'total':null})
     ]),...total.discounts.flatMap(d=>[el('dt',{text:d.name}),el('dd',{text:money(-d.cents)})]));
+    const count=rows.reduce((sum,row)=>sum+row.quantity,0);
+    byId('cart-launch').textContent='Il tuo ordine · '+count+(count?' · '+(total.partial?'≈ ':'')+money(total.total):'');
     return total;
   }
   function showPeople(){
@@ -65,7 +72,7 @@ export function createCart(initial,readFresh,changed){
     const busy=rows.some(r=>!r.available||r.review||r.optionsChanged);
     send.disabled=working||!online||!rows.length||busy;
     byId('clear-cart').disabled=!rows.length;
-    byId('cart-launch').textContent='Il tuo ordine · '+rows.reduce((n,r)=>n+r.quantity,0);
+
     out.replaceChildren();
     if(!rows.length)out.append(el('p',{class:'subtle',text:'Il carrello è vuoto.'}));
     names.forEach((_,person)=>{
@@ -96,10 +103,12 @@ export function createCart(initial,readFresh,changed){
       if(drink)suggestions.append(el('button',{type:'button',onclick:()=>add(drink)},'Aggiungi '+drink.name.toLowerCase()+' · '+money(drink.priceCents)));
     }
   }
-  function add(product,options={}, drink=''){
+  function add(product,options={},drink='',note=''){
+    const notes=clean(note,150);
     const config=configurations(product,options,data.menu.products);
     if(!product.available||!config.complete||rows.reduce((sum,r)=>sum+r.quantity,0)>=500)return false;
-    const existing=rows.find(r=>r.id===product.id&&r.person===selected&&r.drink===drink&&!r.notes&&r.available&&
+    const first=!rows.length;
+    const existing=rows.find(r=>r.id===product.id&&r.person===selected&&r.drink===drink&&r.notes===notes&&r.available&&
       JSON.stringify(r.options)===JSON.stringify(config));
     if(existing){
       if(existing.quantity===LIMIT)return false;
@@ -107,8 +116,10 @@ export function createCart(initial,readFresh,changed){
     }else{
       if(rows.length>=200)return false;
       const [row]=hydrate([{id:product.id,person:selected,quantity:1,options,seen:product.priceCents}],data.menu.products);
-      rows.push({...row,notes:'',drink});
+      rows.push({...row,notes,drink});
     }
+    if(first)track('cart');
+    track('add',product.id);
     persist();render();notice(feedback);
 
     return true;
@@ -145,6 +156,9 @@ export function createCart(initial,readFresh,changed){
     zones();persist();render();
   }
   function zones(){
+    const suspended=data.settings.deliveryPaused||!data.settings.delivery.length;
+    fields.querySelector('[value="delivery"]').disabled=suspended;
+    byId('delivery-paused').hidden=!suspended;
     const select=fields.elements.zone;
     const previous=select.value||'lanzo';
     select.replaceChildren(...data.settings.delivery.map(z=>el('option',{value:z.id,text:z.label+' · '+money(z.cents)})));
@@ -162,6 +176,9 @@ export function createCart(initial,readFresh,changed){
       }
     }
     const selectedZone=zone();
+    if(fields.querySelector('[value="delivery"]').disabled&&fields.elements.fulfilment.value==='delivery'){
+      fields.elements.fulfilment.value='';
+    }
     const wantsDelivery=fields.elements.fulfilment.value==='delivery';
     byId('delivery-fields').hidden=!wantsDelivery;
     for(const k of ['address','number','city','zone'])fields.elements[k].required=wantsDelivery;
@@ -183,6 +200,7 @@ export function createCart(initial,readFresh,changed){
     e.preventDefault();if(working||!online||!rows.length)return;
     let values=new FormData(fields);
     if(!clean(values.get('name'),80)){notice(feedback,'Inserisci il nome del cliente.');fields.elements.name.focus();return;}
+    if(!values.get('fulfilment')){notice(feedback,'Seleziona ritiro o consegna.');return;}
     if(values.get('fulfilment')==='delivery'&&['address','number','city'].some(k=>!clean(values.get(k)))){
       notice(feedback,'Completa indirizzo, numero civico e comune.');return;
     }
@@ -192,9 +210,14 @@ export function createCart(initial,readFresh,changed){
       const latest=await readFresh();
       useData(latest);changed(latest);
       if(latest.offline)throw new Error('Menù di emergenza. Contatta il negozio per ordinare.');
+      if(values.get('fulfilment')==='delivery'&&(latest.settings.deliveryPaused||!latest.settings.delivery.length)){
+        fields.elements.fulfilment.value='';
+        delivery();
+        notice(feedback,'Consegne sospese. Conferma se desideri il ritiro in negozio.');return;
+      }
       values=new FormData(fields);
       if(rows.some(r=>!r.available||r.review||r.optionsChanged)){notice(feedback,'Il menù è stato aggiornato. Controlla prezzi e disponibilità prima di continuare.');return;}
-      if(!opening(data.hours).open&&(!data.settings.preorders||!values.get('time'))){
+      if(!opening(data.hours,catalogTime(data)).open&&(!data.settings.preorders||!values.get('time'))){
         notice(feedback,data.settings.preorders?'Indica l’orario desiderato per il preordine.':'Il locale è chiuso. Potrai inviare l’ordine all’apertura.');return;
       }
       const total=orderTotal();
@@ -226,9 +249,19 @@ export function createCart(initial,readFresh,changed){
       lines.push('', 'Subtotale prodotti: '+money(total.subtotal),'Supplementi: '+money(total.supplements),
         'Sconti: '+money(total.discount),'Consegna: '+money(total.delivery),
         (total.partial?'Totale indicativo: ':'Totale finale: ')+money(total.total));
+      const loyalty=values.get('loyalty')?.trim().toLowerCase()||null;
+      if(loyalty){
+        if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(loyalty)){
+          notice(feedback,'Usa il codice della tessera mostrato sotto il QR. Tieni privato il codice di recupero.');return;
+        }
+        lines.push('Tessera fedeltà · '+loyalty);
+      }
+      const reference=await pending(rows,data.revision,z,total,loyalty);
+      if(reference)lines.splice(1,0,'Richiesta da confermare · '+reference);
       const url=new URL('https://wa.me/'+data.settings.whatsapp);
       url.searchParams.set('text',lines.join('\n'));
       notice(feedback,'Riepilogo pronto per WhatsApp. Il carrello resta disponibile.');
+      track('whatsapp');
       location.assign(url.href);
     }catch(error){notice(feedback,error.message||'Verifica dei dati non riuscita. Riprova.');}
     finally{working=false;render();}

@@ -25,7 +25,7 @@ export function validate(data) {
   if (!record(menu) || !array(menu.categories,c=>record(c)&&id(c.id)&&required(c.name,90)&&optional(c.image,imagePath)&&optional(c.note,str),60) ||
       !menu.categories.length || !unique(menu.categories,'id')) fail('categorie');
   const categories=new Set(menu.categories.map(c=>c.id));
-  const group=g=>record(g)&&id(g.id)&&required(g.name,80)&&array(g.options,v=>required(v,100),70)&&new Set(g.options).size===g.options.length&&int(g.min,0,10)&&int(g.max,1,10)&&g.min<=g.max&&g.max<=g.options.length;
+  const group=g=>record(g)&&id(g.id)&&!['extras','flavors','constructor','prototype'].includes(g.id)&&required(g.name,80)&&array(g.options,v=>required(v,100),70)&&new Set(g.options).size===g.options.length&&int(g.min,0,10)&&int(g.max,1,10)&&g.min<=g.max&&g.max<=g.options.length;
   const extra=e=>record(e)&&id(e.id)&&required(e.name,80)&&int(e.priceCents,0,10000);
   if (!array(menu.products,p=>record(p)&&id(p.id)&&required(p.name,100)&&categories.has(p.category)&&str(p.description,800)&&
       optional(p.priceCents,int)&&typeof p.available==='boolean'&&array(p.ingredients,v=>required(v,100),50)&&
@@ -38,7 +38,7 @@ export function validate(data) {
       !/^39\d{8,11}$/.test(settings.whatsapp)||!/^\+39\d{7,12}$/.test(settings.phone)||
       !web(settings.maps)||!web(settings.canonical)||!array(settings.recommended,x=>products.has(x),20)||
       !array(settings.delivery,z=>record(z)&&id(z.id)&&required(z.label,100)&&int(z.cents,0,10000)&&typeof z.confirmed==='boolean'&&optional(z.city,v=>required(v,100)),25)||
-      !unique(settings.delivery,'id')||typeof settings.preorders!=='boolean'||!optional(settings.loyalty,str)||
+      !optional(settings.deliveryPaused,v=>typeof v==='boolean')||!unique(settings.delivery,'id')||typeof settings.preorders!=='boolean'||!optional(settings.loyalty,str)||
       !optional(settings.googleReviews,web)||!array(settings.social,v=>record(v)&&required(v.name,80)&&web(v.url),12)||
       !optional(settings.privacyContact,v=>str(v,120))) fail('impostazioni');
   if (!record(hours)||hours.timeZone!=='Europe/Rome'||!array(hours.week,slots,7)||hours.week.length!==7||
@@ -94,8 +94,10 @@ export function activeOffers(offers,now=new Date()) {
       : (day(r.weekday)&&r.time>=a)||(day((r.weekday+6)%7)&&r.time<b));
   }).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
 }
+export const noSauce='Senza salsa';
+export const isSauce=g=>g.id==='salse'||/\bsals[ae]\b/i.test(g.name);
 export function configurations(product, saved={}, catalog=[]) {
-  const choices={};
+  const choices=Object.create(null);
   if (!record(saved)) saved={};
   for(const g of product.groups){
     const value=Array.isArray(saved[g.id])?[...new Set(saved[g.id])]:[];
@@ -104,7 +106,8 @@ export function configurations(product, saved={}, catalog=[]) {
   const extras=Array.isArray(saved.extras)?[...new Set(saved.extras)].filter(x=>product.extras?.some(e=>e.id===x)):[];
   const allowed=new Set(catalog.filter(p=>p.available&&['pizze','speciali'].includes(p.category)&&p.priceCents!==null).map(p=>p.id));
   const flavors=Array.isArray(saved.flavors)?saved.flavors.filter(x=>allowed.has(x)).slice(0,product.pizzaFlavors||0):[];
-  return {choices,extras,flavors,complete:product.groups.every(g=>choices[g.id].length>=g.min)&&flavors.length===(product.pizzaFlavors||0)};
+  return {choices,extras,flavors,complete:product.groups.every(g=>choices[g.id].length>=g.min&&
+    (!isSauce(g)||!choices[g.id].includes(noSauce)||choices[g.id].length===1))&&flavors.length===(product.pizzaFlavors||0)};
 }
 
 export function hydrate(saved,products) {
@@ -173,6 +176,30 @@ export function quote(lines,offers,zone=null,now=new Date()){
     if(discount)discounts.push({id:o.id,name:o.name,cents:discount});
   }
   const discount=discounts.reduce((s,o)=>s+o.cents,0);
-  return {subtotal,supplements,delivery,discount,discounts,total:subtotal+supplements+delivery-discount,
+  return {subtotal,supplements,delivery,discount,discounts,merchandise:subtotal+supplements-discount+deliveryDiscount,total:subtotal+supplements+delivery-discount,
     partial:units.some(u=>u.price===null)||Boolean(zone&&!zone.confirmed)};
+}
+
+// Use the same Rome clock for the public UI and checkout, including devices with an incorrect date.
+export function catalogTime(data){
+  if(data.receivedAt==null)return new Date();
+  return new Date(Date.parse(data.asOf)+performance.now()-data.receivedAt);
+}
+export function prepareMenu(data){
+  const sauces=data.menu.products.find(p=>p.id==='menu-studenti')?.groups.find(g=>g.id==='salse');
+  for(const product of data.menu.products){
+    for(const g of product.groups.filter(isSauce)){
+      g.min=Math.min(g.min,1);
+      g.options=[noSauce,...g.options.filter(x=>!/^senza sals[ae]$/i.test(x))];
+    }
+    if(product.category!=='kebab')continue;
+    if(sauces&&/salse a scelta/i.test(product.description)&&!product.groups.some(g=>g.id==='salse')){
+      product.groups.push({...sauces,options:[noSauce,...sauces.options.filter(x=>!/^senza sals[ae]$/i.test(x))],min:0});
+    }
+    const options=['Insalata','Pomodoro fresco','Cipolla'].filter(name=>product.description.toLowerCase().includes(name.toLowerCase()));
+    if(options.length&&!product.groups.some(g=>g.id==='senza')){
+      product.groups.push({id:'senza',name:'Senza',options,min:0,max:options.length});
+    }
+  }
+  return data;
 }

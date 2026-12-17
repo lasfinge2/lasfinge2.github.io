@@ -39,3 +39,16 @@ section,form,label,select{min-width:0}
 .time-row input{min-width:0}
 .time-row button{grid-column:1/-1;justify-self:end}
 @media(min-width:430px){.time-row{grid-template-columns:repeat(2,minmax(0,1fr)) auto}.time-row button{grid-column:auto}}
+.quick-row{display:grid;grid-template-columns:1fr 7rem auto;gap:.6rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)}
+.quick-row input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+.calendar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:.5rem}
+.calendar .card{display:grid;gap:.4rem;align-content:start}
+.card img{width:100%;max-width:320px;border-radius:6px}
+@media(max-width:600px){.quick-row{grid-template-columns:1fr 1fr}.quick-row strong{grid-column:1/-1}}
+.stat-line{display:grid;grid-template-columns:1fr minmax(50px,30%) 3em;align-items:center;gap:.45rem}
+.stat-line meter{width:100%}
+.card { overflow-wrap:anywhere } canvas { max-width:100%;height:auto }
+details summary {cursor:pointer;padding:12px;color:#ebc64c} .card input[type=checkbox]{width:auto} #workspace a{color:#ebc64c}
+
+#login label:has(input:required)::before, label:has(#otp:required)::before,
+.schedule label:has(input:required:enabled)::before{content:'* ';color:var(--gold);font-weight:bold}

@@ -23,6 +23,7 @@
 <body id="top">
 <a class="skip" href="#menu">Vai al menù</a>
 <header itemscope itemtype="https://schema.org/Restaurant">
+  <meta itemprop="hasMenu" content="https://lasfinge2.github.io/#menu">
   <meta itemprop="servesCuisine" content="Pizza, Kebab">
   <meta itemprop="url" content="https://lasfinge2.github.io/">
   <meta itemprop="image" content="https://lasfinge2.github.io/img/hero.webp">
@@ -49,20 +50,26 @@
 <main class="wrap" id="menu" tabindex="-1" aria-busy="true">
   <p id="availability" class="notice" role="status">Caricamento del menù…</p>
   <p id="search-status" class="sr" role="status"></p>
-  <section id="offers" aria-labelledby="offers-title"><h2 id="offers-title">Offerte e promozioni</h2><div id="offer-list"></div></section>
+  <section hidden id="offers" aria-labelledby="offers-title"><h2 id="offers-title">Offerte e promozioni</h2><div id="offer-list"></div></section>
   <section id="recommended" aria-labelledby="recommended-title"><h2 id="recommended-title">I nostri consigliati</h2><div id="recommended-list" class="cards"></div></section>
   <div id="menu-list"></div>
-  <section id="allergeni" aria-labelledby="allergeni-title"><h2 id="allergeni-title">Allergeni</h2><p>Per informazioni su allergeni e contaminazioni, chiedi al negozio prima di ordinare.</p></section>
+  <section id="fedelta" aria-labelledby="loyalty-title">
+    <h2 id="loyalty-title">Tessera fedeltà</h2>
+    <p id="paper-loyalty">Chiedi in negozio come funziona la tessera cartacea.</p>
+  </section>
+  <section id="allergeni"  aria-labelledby="allergeni-title"><h2 id="allergeni-title">Allergeni</h2><p>Per informazioni su allergeni e contaminazioni, chiedi al negozio prima di ordinare.</p></section>
   <section id="contatti" aria-labelledby="contacts-title"><h2 id="contacts-title">Contatti</h2><div id="contacts"></div>
     <div class="contact-actions"><button type="button" id="share">Condividi il menù</button><a id="direct-wa" href="https://wa.me/393921269273">WhatsApp</a></div>
     <p id="share-status" role="status"></p>
     <div class="qr"><h3>Scansiona e ordina su WhatsApp</h3><a id="qr-link" href="https://wa.me/393921269273"><img src="img/qr-whatsapp.png" width="160" height="160" loading="lazy" alt="Apri la chat WhatsApp di La Sfinge 2"></a></div>
   </section>
-  <noscript><p>Per consultare il menù online, attiva JavaScript. Puoi contattare il locale al numero <a href="tel:+390123870199">0123 870199</a>.</p></noscript>
+  <noscript><h2>Il menù a Lanzo Torinese</h2><p>Pizza al forno a legna, calzoni, farinata, kebab, tacos, panini e menù studenti. Ritiro in Via Roma 7/A e consegna a domicilio.</p><p>Per consultare il menù online, attiva JavaScript. Puoi contattare il locale al numero <a href="tel:+390123870199">0123 870199</a>.</p></noscript>
 </main>
 <footer class="wrap"><a href="#privacy" id="privacy-link">Privacy</a><a href="#top" id="top-link">Torna all’inizio</a></footer>
 <section class="wrap privacy" id="privacy" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy</h2>
   <p>Il browser conserva il carrello su questo dispositivo. Nome, indirizzo, citofono e note restano nei campi della pagina fino all’apertura di WhatsApp. WhatsApp è un servizio esterno e il riepilogo è pronto per essere inviato dalla chat.</p>
+  <p>Cloudflare serve il sito e Supabase fornisce il menù. Se attive, le statistiche contano visite, prodotti visualizzati, aggiunte e clic per un massimo di 90 giorni di attività. Per limitare gli abusi viene usato un codice temporaneo derivato dall’indirizzo IP, diverso ogni ora.</p>
+  <p>Se attivati, gli ordini registrano prodotti, opzioni, modalità e totale per 30 giorni. La tessera digitale facoltativa usa un codice casuale e un saldo. Il codice privato di recupero permette di consultare saldo e storico. Il QR identifica la tessera e può essere associato al riepilogo WhatsApp. L’accesso usa un cookie di sessione o di 180 giorni su richiesta. Per la tessera cartacea rivolgiti al negozio.</p>
   <p>Per informazioni sul trattamento dei dati contatta il negozio. <span id="privacy-contact"></span></p>
 </section>
 <button type="button" class="floating primary" data-open-cart id="cart-launch" aria-haspopup="dialog">Il tuo ordine · 0</button>
@@ -74,20 +81,22 @@
   <div class="people"><label>Nome della persona <input type="text" id="person-name" maxlength="50"></label><button type="button" id="remove-person">Elimina persona</button></div>
   <div id="cart-lines"></div><div id="complement"></div>
   <form id="checkout">
-    <fieldset><legend>Come vuoi ricevere l’ordine?</legend>
-      <label class="check"><input type="radio" name="fulfilment" value="pickup" checked> Ritiro in negozio</label>
+    <small>* Campo obbligatorio</small>
+    <fieldset><legend>Come vuoi ricevere l’ordine? <span aria-hidden="true">*</span></legend>
+      <label class="check"><input type="radio" name="fulfilment" value="pickup" checked required> Ritiro in negozio</label>
       <label class="check"><input type="radio" name="fulfilment" value="delivery"> Consegna a domicilio</label>
     </fieldset>
     <div class="fields">
-      <label>Nome del cliente <input name="name" maxlength="80" autocomplete="name" required></label>
-      <label>Orario desiderato <input name="time" type="time"></label>
+      <label>Nome del cliente <span aria-hidden="true">*</span> <input name="name" maxlength="80" autocomplete="name" required></label>
+      <label>Orario desiderato <span id="time-star" hidden aria-hidden="true">*</span> <input name="time" type="time"></label>
     </div>
+    <p id="delivery-paused" class="notice" hidden>Consegne sospese. Seleziona il ritiro in negozio.</p>
     <div id="delivery-fields" class="fields" hidden>
-      <label>Indirizzo <input name="address" maxlength="130" autocomplete="address-line1"></label>
-      <label>Numero civico <input name="number" maxlength="15"></label>
-      <label>Comune <input name="city" maxlength="80" autocomplete="address-level2"></label>
+      <label>Indirizzo <span aria-hidden="true">*</span> <input name="address" maxlength="130" autocomplete="address-line1"></label>
+      <label>Numero civico <span aria-hidden="true">*</span> <input name="number" maxlength="15"></label>
+      <label>Comune <span aria-hidden="true">*</span> <input name="city" maxlength="80" autocomplete="address-level2"></label>
       <label>Nome sul citofono <input name="intercom" maxlength="80"></label>
-      <label>Zona di consegna <select name="zone"></select></label>
+      <label>Zona di consegna <span aria-hidden="true">*</span> <select name="zone"></select></label>
       <p id="zone-notice" class="notice" hidden>Per questa zona il negozio deve confermare la consegna e il costo.</p>
     </div>
     <label>Note per l’ordine <textarea name="notes" rows="2" maxlength="180"></textarea></label>

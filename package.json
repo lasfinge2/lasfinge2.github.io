@@ -9,7 +9,9 @@
     "dev": "python3 -m http.server 8000 --bind 127.0.0.1 --directory dist"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.1"
+    "@supabase/supabase-js": "2.120.1",
+    "jsqr": "1.4.0",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",

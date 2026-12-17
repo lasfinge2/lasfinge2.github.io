@@ -1,7 +1,7 @@
 name: Verifica del sito
 on:
   pull_request:
-    branches: [main, feature/website-v2]
+    branches: [main, feature/website-v2, feature/online-admin]
   push:
     branches: [main]
   workflow_dispatch:
@@ -14,16 +14,20 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.22.0'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm audit --audit-level=high
+      - run: npm audit --prefix tools/audit --audit-level=high
       - run: npm run lint
       - run: npm test
       - run: npm run build
         env:
           SFINGE_SUPABASE_URL: ${{ github.event_name == 'workflow_dispatch' && vars.SFINGE_SUPABASE_URL || '' }}
           SFINGE_SUPABASE_PUBLISHABLE_KEY: ${{ github.event_name == 'workflow_dispatch' && vars.SFINGE_SUPABASE_PUBLISHABLE_KEY || '' }}
+      - run: node tools/secrets.mjs --history
       - name: Consegna dell’artefatto per pubblicazione autorizzata
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

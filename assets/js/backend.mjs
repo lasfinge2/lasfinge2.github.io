@@ -1,4 +1,4 @@
-import {validate} from './core.mjs';
+import {validate,prepareMenu} from './core.mjs';
 
 export function backendConfig(value, localOrigin=''){
   const url=value?.apiUrl;
@@ -38,5 +38,5 @@ export async function publicCatalog(){
   if(typeof value?.revision!=='string'||!Number.isFinite(Date.parse(value.asOf))){
     throw new Error('Revisione del menù non valida.');
   }
-  return {...validate(value),offline:false};
+  return {...prepareMenu(validate(value)),receivedAt:performance.now(),offline:false};
 }

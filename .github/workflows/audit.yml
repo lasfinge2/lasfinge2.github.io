@@ -1,7 +1,7 @@
 name: Browser e Lighthouse
 on:
   pull_request:
-    branches: [main, feature/website-v2]
+    branches: [main, feature/website-v2, feature/online-admin]
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm ci --prefix tools/audit --ignore-scripts --no-audit --no-fund
       - run: npm run build
+        env:
+          SFINGE_CARD: "true"
       - name: Test del sito locale
         env:
           SFINGE_CHROME: /usr/bin/google-chrome
@@ -38,11 +40,14 @@ jobs:
             sleep 1
           done
           tools/audit/node_modules/.bin/lighthouse http://127.0.0.1:8766/ --chrome-flags="--headless=new --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=lighthouse.json --quiet
+          tools/audit/node_modules/.bin/lighthouse http://127.0.0.1:8766/ --chrome-flags="--headless=new --no-sandbox" --preset=desktop --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=desktop.json --quiet
           node -e 'const r=require("./lighthouse.json"); console.log(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score===null?null:Math.round(v.score*100)])))'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: lighthouse-mobile
-          path: lighthouse.json
+          path: |
+            lighthouse.json
+            desktop.json
           if-no-files-found: warn
           retention-days: 7

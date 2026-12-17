@@ -50,6 +50,34 @@ const draft=check(await operator.rpc('admin_save_catalog',{...args,payload:curre
 assert.equal(check(await visitor.rpc('get_public_catalog')).offers.length,0);
 check(await operator.rpc('admin_save_catalog',{...args,payload:draft.data,expected_draft:draft.draft}));
 assert.equal(check(await visitor.rpc('get_public_catalog')).offers[0].id,'test');
+const edge=randomUUID();
+execFileSync('docker',['exec','supabase_db_la-sfinge-2','psql','-U','postgres','-v','ON_ERROR_STOP=1','-c',
+  "update catalog.module_config set reward_threshold=10,edge_hash=sha256(convert_to('"+edge+"','UTF8'))"]);
+const {onRequest}=await import('../functions/api/card.js');
+const service=async(payload,cookie='')=>{
+  const body=JSON.stringify(payload);
+  return onRequest({request:new Request('https://local.invalid/api/card',{method:'POST',headers:{
+    Origin:'https://local.invalid','Content-Type':'application/json','CF-Connecting-IP':'127.0.0.1',
+    'Content-Length':String(body.length),Cookie:cookie},body}),env:{EDGE_SECRET:edge,SFINGE_CARD:'true',
+    SFINGE_SUPABASE_URL:env.API_URL,SFINGE_SUPABASE_PUBLISHABLE_KEY:env.PUBLISHABLE_KEY||env.ANON_KEY}});
+};
+const issued=await service({action:'create'});
+assert.equal(issued.status,200);
+const {id,recovery}=await issued.json();
+assert.ok(id&&recovery);
+const cookie=issued.headers.get('set-cookie').split(';')[0];
+assert.ok((await visitor.rpc('admin_card',{operation:'lookup',token:id})).error);
+const change=(operation,expected,purchase)=>operator.rpc('admin_card',{operation,token:id,expected,purchase,
+  ...(operation==='stamp'?{amount_cents:550,paid:true}:{prize:'Tacos L'})});
+for(let i=0;i<10;i++)assert.equal(check(await change('stamp',i,'TILL-'+i)).stamps,i+1);
+const race=await Promise.all([change('redeem',10,'SALE-10'),change('redeem',10,'SALE-11')]);
+assert.equal(race.filter(r=>!r.error).length,1);
+const balance=await (await service({action:'recover',recovery})).json();
+assert.equal(balance.stamps,0);
+assert.equal(balance.id,id);
+assert.equal(balance.history.filter(h=>h.action==='redeem').length,1);
+assert.deepEqual(await (await service({action:'read'},cookie)).json(),balance);
+console.log('Tessera, recupero, concorrenza e MFA su Supabase locale verificati.');
 check(await operator.auth.signOut());
 assert.ok((await operator.rpc('admin_get_catalog')).error);
 console.log('Supabase locale verificato con Auth, TOTP, PostgREST, bozza privata e pubblicazione.');

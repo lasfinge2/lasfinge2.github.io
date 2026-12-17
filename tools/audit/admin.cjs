@@ -48,6 +48,9 @@ const {join}=require('node:path');
       if(path.endsWith('/admin_can_enroll'))return route.fulfill({json:allow});
       assert.equal(route.request().headers().authorization,'Bearer '+session('aal2').access_token);
       if(path.endsWith('/admin_get_catalog'))return route.fulfill({json:state});
+      if(path.endsWith('/admin_orders'))return route.fulfill({json:{confirmed:0,rows:[{id:'test-1',total:500,items:['P1 · 1 × Pizza'],mode:'Ritiro',status:'In attesa',created_at:new Date().toISOString()}]}});
+      if(path.endsWith('/admin_card'))return route.fulfill({json:{threshold:10,owner:true,minimum:500,prizes:['Tacos L'],created:0,regular:0,awarded:0,redeemed:0}});
+      if(path.endsWith('/admin_metrics'))return route.fulfill({json:{enabled:true,rows:[{event:'visit',hour:'2026-12-16 13',target:'',hits:1}]}});
       if(path.endsWith('/admin_history'))return route.fulfill({json:[
         {action:'publish',actor:user.id,at:'2026-01-01T19:00:00Z',revision_id:state.published}
       ]});
@@ -83,6 +86,15 @@ const {join}=require('node:path');
     await page.getByRole('button',{name:'Verifica',exact:true}).click();
     await page.getByRole('heading',{name:'Dashboard'}).waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth),true);
+    for(const [name,expected] of [['Ordini','P1 · 1 × Pizza'],['Tessere','Nuova tessera'],['Statistiche','Visite per giorno']]){
+      await page.getByRole('button',{name,exact:true}).click();
+      await page.getByText(expected,{exact:true}).waitFor({timeout:4000});
+    }
+    await page.getByRole('button',{name:'Calendario',exact:true}).click();
+    assert.ok(await page.locator('.calendar .card').count()>=28);
+    await page.getByRole('button',{name:'Prezzi e disponibilità',exact:true}).click();
+    await page.getByLabel('Filtra prodotti').fill('Margherita');
+    assert.ok(await page.locator('.quick-row:visible').count()>=1);
     await page.getByRole('button',{name:'Prodotti',exact:true}).click();
     await page.getByLabel('Prezzo in euro (vuoto se da confermare)',{exact:true}).fill('6,50');
     await page.getByRole('button',{name:'Salva bozza',exact:true}).click();
@@ -103,7 +115,7 @@ const {join}=require('node:path');
     await page.getByRole('button',{name:'Dashboard',exact:true}).click();
     await page.getByRole('button',{name:'Modifica orari'}).click();
     const monday=page.getByRole('group',{name:'Lunedì'});
-    assert.equal(await monday.getByLabel('Chiusura').last().inputValue(),'00:00');
+    assert.equal(await monday.getByLabel('Chiusura').last().inputValue(),'23:00');
     await monday.getByLabel('Apertura').first().fill('11:15');
     await page.getByRole('group',{name:'Martedì'}).getByLabel('Chiuso').check();
     await page.getByRole('button',{name:'Aggiungi data'}).click();
@@ -111,7 +123,7 @@ const {join}=require('node:path');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth),true);
     await page.getByRole('button',{name:'Salva e pubblica tutte le modifiche'}).click();
     await page.getByText('Catalogo pubblicato.',{exact:true}).waitFor();
-    assert.deepEqual(state.data.hours.week[1],[['11:15','15:00'],['17:00','24:00']]);
+    assert.deepEqual(state.data.hours.week[1],[['11:15','15:00'],['17:00','23:00']]);
     assert.deepEqual(state.data.hours.week[2],[]);
     assert.deepEqual(state.data.hours.exceptions['2030-12-25'],[]);
     await page.getByRole('group',{name:'Martedì'}).getByLabel('Chiuso').uncheck();
