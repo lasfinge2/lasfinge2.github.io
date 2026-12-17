@@ -81,21 +81,22 @@
   <div class="people"><label>Nome della persona <input type="text" id="person-name" maxlength="50"></label><button type="button" id="remove-person">Elimina persona</button></div>
   <div id="cart-lines"></div><div id="complement"></div>
   <form id="checkout">
-    <fieldset><legend>Come vuoi ricevere l’ordine?</legend>
-      <label class="check"><input type="radio" name="fulfilment" value="pickup" checked> Ritiro in negozio</label>
+    <small>* Campo obbligatorio</small>
+    <fieldset><legend>Come vuoi ricevere l’ordine? <span aria-hidden="true">*</span></legend>
+      <label class="check"><input type="radio" name="fulfilment" value="pickup" checked required> Ritiro in negozio</label>
       <label class="check"><input type="radio" name="fulfilment" value="delivery"> Consegna a domicilio</label>
     </fieldset>
     <div class="fields">
-      <label>Nome del cliente <input name="name" maxlength="80" autocomplete="name" required></label>
-      <label>Orario desiderato <input name="time" type="time"></label>
+      <label>Nome del cliente <span aria-hidden="true">*</span> <input name="name" maxlength="80" autocomplete="name" required></label>
+      <label>Orario desiderato <span id="time-star" hidden aria-hidden="true">*</span> <input name="time" type="time"></label>
     </div>
     <p id="delivery-paused" class="notice" hidden>Consegne sospese. Seleziona il ritiro in negozio.</p>
     <div id="delivery-fields" class="fields" hidden>
-      <label>Indirizzo <input name="address" maxlength="130" autocomplete="address-line1"></label>
-      <label>Numero civico <input name="number" maxlength="15"></label>
-      <label>Comune <input name="city" maxlength="80" autocomplete="address-level2"></label>
+      <label>Indirizzo <span aria-hidden="true">*</span> <input name="address" maxlength="130" autocomplete="address-line1"></label>
+      <label>Numero civico <span aria-hidden="true">*</span> <input name="number" maxlength="15"></label>
+      <label>Comune <span aria-hidden="true">*</span> <input name="city" maxlength="80" autocomplete="address-level2"></label>
       <label>Nome sul citofono <input name="intercom" maxlength="80"></label>
-      <label>Zona di consegna <select name="zone"></select></label>
+      <label>Zona di consegna <span aria-hidden="true">*</span> <select name="zone"></select></label>
       <p id="zone-notice" class="notice" hidden>Per questa zona il negozio deve confermare la consegna e il costo.</p>
     </div>
     <label>Note per l’ordine <textarea name="notes" rows="2" maxlength="180"></textarea></label>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validate,opening,activeOffers,configurations,hydrate,quote,imagePath} from '../assets/js/core.mjs';
+import {prepareMenu,validate,opening,activeOffers,configurations,hydrate,quote,imagePath} from '../assets/js/core.mjs';
 const json=name=>JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url)));
 const data={menu:json('menu'),settings:json('settings'),offers:json('offers'),hours:json('opening-hours')};
 const copy=()=>structuredClone(data);
@@ -76,4 +76,18 @@ test('dati locali alterati, prodotto rimosso e prezzo modificato',()=>{
   assert.equal(items[1].changed,true);
   assert.equal(items[1].unit,550);
   assert.equal(quote(items,[],null,now).total,550);
+});
+test('Salse facoltative o obbligatorie, scelta singola e senza salsa esclusivo',()=>{
+ const menu=prepareMenu(structuredClone(data)).menu;
+ for(const product of menu.products.filter(p=>p.groups.some(g=>g.id==='salse'))){
+   const sauce=product.groups.find(g=>g.id==='salse');
+   assert.equal(sauce.options.filter(v=>v==='Senza salsa').length,1);
+   const other=Object.fromEntries(product.groups.filter(g=>g.id!=='salse').map(g=>[g.id,g.options.slice(0,g.min)]));
+   const valid=salse=>configurations(product,{...other,salse},menu.products).complete;
+   assert.equal(valid(['Senza salsa']),true,product.id);
+   assert.equal(valid(['Curry']),true,product.id);
+   assert.equal(valid(['Curry','Samurai']),true,product.id);
+   assert.equal(valid(['Senza salsa','Curry']),false,product.id);
+   assert.equal(valid([]),sauce.min===0,product.id);
+ }
 });

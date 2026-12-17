@@ -166,6 +166,7 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     assert.equal(await request('orders',client),null);
     await db.exec('reset role');
     await db.exec(await readFile(new URL('../supabase/migrations/20261216040000_loyalty.sql',import.meta.url),'utf8'));
+    await db.exec(await readFile(new URL('../supabase/migrations/20261217010000_inclusive_minimum.sql',import.meta.url),'utf8'));
     await db.exec('update catalog.module_config set reward_threshold=10');
     const access=(op,hash='2'.repeat(64))=>one('select public.loyalty_access($1,$2,$3,$4) as value',[secret,'b'.repeat(64),op,hash]);
     await role('anon');
@@ -186,9 +187,9 @@ test('PostgreSQL: migrazione, accesso negato, MFA, bozze, pubblicazione atomica 
     await role('authenticated',admin,'aal1');
     await assert.rejects(stamp(1),e=>e.code==='42501');
     await role('authenticated',admin);
-    for(const cents of [499,500])await assert.rejects(stamp(1,cents));
+    for(const cents of [499])await assert.rejects(stamp(1,cents));
     await assert.rejects(stamp(1,550,false));
-    assert.equal((await stamp(1,550)).stamps,1);
+    assert.equal((await stamp(1,500)).stamps,1);
     await assert.rejects(move('stamp','test-1',1),e=>e.code==='23505');
     assert.equal((await stamp(2,2000)).stamps,2);
     for(let i=3;i<=9;i++)await stamp(i);

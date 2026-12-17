@@ -94,6 +94,8 @@ export function activeOffers(offers,now=new Date()) {
       : (day(r.weekday)&&r.time>=a)||(day((r.weekday+6)%7)&&r.time<b));
   }).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
 }
+export const noSauce='Senza salsa';
+export const isSauce=g=>g.id==='salse'||/\bsals[ae]\b/i.test(g.name);
 export function configurations(product, saved={}, catalog=[]) {
   const choices=Object.create(null);
   if (!record(saved)) saved={};
@@ -104,7 +106,8 @@ export function configurations(product, saved={}, catalog=[]) {
   const extras=Array.isArray(saved.extras)?[...new Set(saved.extras)].filter(x=>product.extras?.some(e=>e.id===x)):[];
   const allowed=new Set(catalog.filter(p=>p.available&&['pizze','speciali'].includes(p.category)&&p.priceCents!==null).map(p=>p.id));
   const flavors=Array.isArray(saved.flavors)?saved.flavors.filter(x=>allowed.has(x)).slice(0,product.pizzaFlavors||0):[];
-  return {choices,extras,flavors,complete:product.groups.every(g=>choices[g.id].length>=g.min)&&flavors.length===(product.pizzaFlavors||0)};
+  return {choices,extras,flavors,complete:product.groups.every(g=>choices[g.id].length>=g.min&&
+    (!isSauce(g)||!choices[g.id].includes(noSauce)||choices[g.id].length===1))&&flavors.length===(product.pizzaFlavors||0)};
 }
 
 export function hydrate(saved,products) {
@@ -185,9 +188,13 @@ export function catalogTime(data){
 export function prepareMenu(data){
   const sauces=data.menu.products.find(p=>p.id==='menu-studenti')?.groups.find(g=>g.id==='salse');
   for(const product of data.menu.products){
+    for(const g of product.groups.filter(isSauce)){
+      g.min=Math.min(g.min,1);
+      g.options=[noSauce,...g.options.filter(x=>!/^senza sals[ae]$/i.test(x))];
+    }
     if(product.category!=='kebab')continue;
     if(sauces&&/salse a scelta/i.test(product.description)&&!product.groups.some(g=>g.id==='salse')){
-      product.groups.push({...sauces,min:0});
+      product.groups.push({...sauces,options:[noSauce,...sauces.options.filter(x=>!/^senza sals[ae]$/i.test(x))],min:0});
     }
     const options=['Insalata','Pomodoro fresco','Cipolla'].filter(name=>product.description.toLowerCase().includes(name.toLowerCase()));
     if(options.length&&!product.groups.some(g=>g.id==='senza')){

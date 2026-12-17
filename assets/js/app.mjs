@@ -1,6 +1,6 @@
 
 import {track,startMetrics,observeItems} from './metrics.mjs';
-import {catalogTime,prepareMenu,activeOffers,configurations,money,opening,rome,validate} from './core.mjs';
+import {isSauce,noSauce,catalogTime,prepareMenu,activeOffers,configurations,money,opening,rome,validate} from './core.mjs';
 import {byId,el,notice,picture} from './dom.mjs';
 import {createCart} from './cart.mjs';
 
@@ -42,9 +42,10 @@ function editProduct(product){
   const dialog=byId('product-dialog'),form=byId('product-form');
   byId('product-title').textContent=product.name;
   const parts=[];
+  if(product.groups.some(g=>g.min)||product.pizzaFlavors)parts.push(el('small',{text:'* Scelta obbligatoria'}));
   for(const g of product.groups){
-    const group=el('fieldset',{},el('legend',{text:g.name}),
-      el('p',{class:'subtle',text:g.min===g.max?'Scelte richieste: '+g.min:'Scelte da '+g.min+' a '+g.max}),
+    const group=el('fieldset',{},el('legend',{text:g.name+(g.min?' *':'')}),
+      el('p',{class:'subtle',text:isSauce(g)?(g.min?'Scegli':'Puoi scegliere')+(g.max===1?' una salsa':' fino a '+g.max+' salse')+' oppure «Senza salsa».':g.min===g.max?'Scelte richieste: '+g.min:'Scelte da '+g.min+' a '+g.max}),
       el('div',{class:'option-grid'},g.options.map(value=>el('label',{class:'check'},
         el('input',{type:'checkbox',name:'group-'+g.id,value}),value))));
     parts.push(group);
@@ -53,13 +54,15 @@ function editProduct(product){
     product.extras.map(e=>el('label',{class:'check'},el('input',{type:'checkbox',name:'extras',value:e.id}),e.name+' +'+money(e.priceCents)))));
   if(product.pizzaFlavors){
     const options=data.menu.products.filter(p=>p.available&&['pizze','speciali'].includes(p.category)&&p.priceCents!==null);
-    const flavors=Array.from({length:product.pizzaFlavors},(_,i)=>el('label',{},'Gusto '+(i+1),
+    const flavors=Array.from({length:product.pizzaFlavors},(_,i)=>el('label',{},'Gusto '+(i+1)+' *',
       el('select',{name:'flavors',required:true},el('option',{value:'',text:'Scegli un gusto'}),
         options.map(p=>el('option',{value:p.id,text:p.name})))));
     parts.push(el('fieldset',{},el('legend',{text:'Gusti della pizza maxi'}),flavors));
   }
   if(product.drink)parts.push(el('label',{},'Bibita desiderata',
     el('input',{name:'drink',maxlength:65,placeholder:'Indica la bibita'})));
+  if(product.category==='speciali')parts.push(el('label',{},'Nota per questa pizza (facoltativa)',
+    el('textarea',{name:'pizzaNote',rows:2,maxlength:150,placeholder:'Es. senza salsa, senza cipolla'})));
   const warning=el('p',{class:'notice',role:'status',hidden:true});
   const price=el('output',{class:'price','aria-live':'polite'});
   form.replaceChildren(...parts,warning,price,el('button',{class:'primary',type:'submit'},'Aggiungi all’ordine'));
@@ -69,12 +72,19 @@ function editProduct(product){
     input.extras=fields.getAll('extras');input.flavors=fields.getAll('flavors');
     return [input,String(fields.get('drink')||'').trim()];
   };
-  const update=()=>{
+  const update=event=>{
+    const changed=event?.target;
+    if(changed?.checked&&product.groups.some(g=>isSauce(g)&&changed.name==='group-'+g.id)){
+      for(const field of form.elements){
+        if(field.name===changed.name&&field!==changed&&(changed.value===noSauce||field.value===noSauce))field.checked=false;
+      }
+    }
     const [selections]=config();
     for(const g of product.groups){
       const count=selections[g.id].length;
       const group=[...form.elements].filter(input=>input.name==='group-'+g.id);
-      group.forEach(input=>{input.disabled=!input.checked&&count>=g.max;});
+      group.forEach(input=>{input.disabled=!input.checked&&count>=g.max&&
+        !(isSauce(g)&&(input.value===noSauce||selections[g.id].includes(noSauce)));});
     }
     const cents=product.priceCents===null?null:product.priceCents+
       (product.extras||[]).filter(e=>selections.extras.includes(e.id)).reduce((acc,e)=>acc+e.priceCents,0);
@@ -86,7 +96,7 @@ function editProduct(product){
     e.preventDefault();
     const [options,drink]=config();
     if(!configurations(product,options,data.menu.products).complete){notice(warning,'Completa tutte le scelte obbligatorie.');return;}
-    if(cart.add(product,options,drink)){
+    if(cart.add(product,options,drink,form.elements.pizzaNote?.value)){
       dialog.close();
       confirmQuantity(product);
     }
@@ -95,7 +105,7 @@ function editProduct(product){
   update();dialog.showModal();
 }
 function customize(product){
-  return product.groups.length||product.pizzaFlavors||product.extras?.length||product.drink;
+  return product.category==='speciali'||product.groups.length||product.pizzaFlavors||product.extras?.length||product.drink;
 }
 let announcementTimer;
 function announce(text){

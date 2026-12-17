@@ -11,7 +11,7 @@ async function call(action,options={}){
 }
 function program(data){
   $('program').hidden=false;
-  $('conditions').textContent='Un timbro per ordine pagato con prodotti oltre '+euro(data.minimum)+' dopo gli sconti, consegna esclusa. Ogni '+data.threshold+' timbri scegli un premio gratuito.';
+  $('conditions').textContent='Un timbro per ordine pagato con prodotti per almeno '+euro(data.minimum)+' dopo gli sconti, consegna esclusa. Ogni '+data.threshold+' timbri scegli un premio gratuito.';
   $('choices').replaceChildren(...data.prizes.map(text=>el('li',{text})));
 }
 async function render(data,append=false){

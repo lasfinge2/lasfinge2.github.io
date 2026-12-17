@@ -104,7 +104,7 @@ export function cards(root,call,order=null){
     const minimum=euros(d.minimum/100),threshold=el('input',{type:'number',min:1,max:1000,required:true,value:d.threshold});
     const prizes=el('textarea',{rows:4});prizes.value=d.prizes.join('\n');
     settings.replaceChildren(el('summary',{text:'Condizioni del programma'}),
-      field('Solo importi superiori a (€)',minimum),field('Timbri per premio',threshold),field('Premi, uno per riga',prizes),
+      field('Importo minimo incluso (€) *',minimum),field('Timbri per premio *',threshold),field('Premi, uno per riga *',prizes),
       button('Salva condizioni',()=>{
         if(!minimum.reportValidity()||!threshold.reportValidity())return;
         const conditions={minimum:cents(minimum),threshold:threshold.valueAsNumber,
@@ -157,23 +157,23 @@ export function cards(root,call,order=null){
         ledger.append(entry);
       }
     }
-    info.replaceChildren(el('h3',{text:'Saldo · '+stamps+' timbri · '+Math.floor(stamps/threshold)+(Math.floor(stamps/threshold)===1?' premio':' premi')}),
-      el('p',{text:id}),field('Riferimento univoco. Per ordini registrati usa sempre il loro UUID.',receipt),
-      field('Prodotti pagati dopo gli sconti, senza consegna (€)',amount),
-      field('Pagamento verificato, ordine valido e non annullato',paid),
+    info.replaceChildren(el('small',{text:'* Per il timbro servono riferimento, importo e conferma del pagamento. Per il riscatto bastano riferimento e premio.'}),el('h3',{text:'Saldo · '+stamps+' timbri · '+Math.floor(stamps/threshold)+(Math.floor(stamps/threshold)===1?' premio':' premi')}),
+      el('p',{text:id}),field('Riferimento univoco * · Per ordini registrati usa sempre il loro UUID.',receipt),
+      field('Prodotti pagati dopo gli sconti, senza consegna (€) *',amount),
+      field('Pagamento verificato, ordine valido e non annullato *',paid),
       button('Assegna un timbro',()=>{
         if(!receipt.reportValidity()||!amount.reportValidity()||!paid.reportValidity())return;
-        if(cents(amount)<=minimum){message.textContent='Servono più di '+money(minimum)+' di prodotti.';return;}
+        if(cents(amount)<minimum){message.textContent='Servono almeno '+money(minimum)+' di prodotti.';return;}
         change('stamp',{purchase:receipt.value,amount_cents:cents(amount),paid:true},'Confermi il pagamento di '+money(cents(amount)));
       }));
-    if(stamps>=threshold)info.append(field('Premio, supplementi esclusi',prize),
+    if(stamps>=threshold)info.append(field('Premio, supplementi esclusi *',prize),
       button('Riscatta premio',()=>{
         if(receipt.reportValidity())change('redeem',{purchase:receipt.value,prize:prize.value},'Ritirare '+prize.value+' per '+threshold+' timbri');
       }));
     info.append(el('h3',{text:'Movimenti'}),ledger,earlier);rows(history);
   }
   area.append(stats,settings,el('p',{},el('a',{href:'/fedelta/',target:'_blank',rel:'noopener',text:'Nuova tessera'}),' · Aprire sul telefono del cliente.'),
-    button('Scansiona QR',camera),field('Oppure scegli una foto del QR',file),field('Tessera',code),
+    button('Scansiona QR',camera),field('Oppure scegli una foto del QR',file),field('Codice tessera *',code),
     button('Cerca',()=>run(lookup)),message,info);
   code.oninput=()=>info.replaceChildren();
   run(async()=>{

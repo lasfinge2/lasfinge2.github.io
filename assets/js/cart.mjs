@@ -28,6 +28,9 @@ export function createCart(initial,readFresh,changed){
     }catch{}
   }
   function orderTotal(){
+    const timeRequired=!!data.settings.preorders&&!opening(data.hours,catalogTime(data)).open;
+    fields.elements.time.required=timeRequired;
+    byId('time-star').hidden=!timeRequired;
     const total=quote(rows,data.offers,zone(),catalogTime(data));
     const parts=[['Subtotale prodotti',total.subtotal],['Supplementi',total.supplements],['Sconti',total.discount?-total.discount:0],['Consegna',total.delivery],['Totale '+(total.partial?'indicativo':'finale'),total.total]];
     summary.replaceChildren(...parts.flatMap(([label,value],i)=>[
@@ -100,11 +103,12 @@ export function createCart(initial,readFresh,changed){
       if(drink)suggestions.append(el('button',{type:'button',onclick:()=>add(drink)},'Aggiungi '+drink.name.toLowerCase()+' · '+money(drink.priceCents)));
     }
   }
-  function add(product,options={}, drink=''){
+  function add(product,options={},drink='',note=''){
+    const notes=clean(note,150);
     const config=configurations(product,options,data.menu.products);
     if(!product.available||!config.complete||rows.reduce((sum,r)=>sum+r.quantity,0)>=500)return false;
     const first=!rows.length;
-    const existing=rows.find(r=>r.id===product.id&&r.person===selected&&r.drink===drink&&!r.notes&&r.available&&
+    const existing=rows.find(r=>r.id===product.id&&r.person===selected&&r.drink===drink&&r.notes===notes&&r.available&&
       JSON.stringify(r.options)===JSON.stringify(config));
     if(existing){
       if(existing.quantity===LIMIT)return false;
@@ -112,7 +116,7 @@ export function createCart(initial,readFresh,changed){
     }else{
       if(rows.length>=200)return false;
       const [row]=hydrate([{id:product.id,person:selected,quantity:1,options,seen:product.priceCents}],data.menu.products);
-      rows.push({...row,notes:'',drink});
+      rows.push({...row,notes,drink});
     }
     if(first)track('cart');
     track('add',product.id);
